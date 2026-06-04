@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Proyectos — EMPRESA CARBON</title>
+  <link href="https://unpkg.com/material-components-web@14.0.0/dist/material-components-web.min.css" rel="stylesheet">
+  <script src="https://unpkg.com/material-components-web@14.0.0/dist/material-components-web.min.js" defer></script>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollToPlugin.min.js" defer></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --primary: #1a4d3e; --primary-light: #2d6b58; --primary-dark: #0f3328;
+      --secondary: #8bc34a; --accent: #4caf50; --surface: #f5f9f5;
+      --on-surface: #1c1c1c; --text-light: #6b7c73; --white: #ffffff;
+      --dark: #0a1f18; --card-shadow: 0 4px 24px rgba(0,0,0,0.04);
+      --gradient: linear-gradient(135deg, #0f3328 0%, #1a4d3e 50%, #2d6b58 100%);
+    }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter', sans-serif; background: var(--surface); color: var(--on-surface); overflow-x: hidden; }
+    h1, h2, h3, h4, h5 { font-family: 'Outfit', sans-serif; font-weight: 700; }
+    a { text-decoration: none; }
+
+    .mdc-top-app-bar { background: rgba(10, 31, 24, 0.88); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); transition: background 0.4s ease; position: fixed; z-index: 100; }
+    .mdc-top-app-bar--scrolled { background: rgba(10, 31, 24, 0.97); box-shadow: 0 4px 30px rgba(0,0,0,0.4); }
+    .mdc-top-app-bar__title { font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 1.5rem; letter-spacing: 2px; cursor:pointer; }
+    .mdc-top-app-bar__title span { color: var(--secondary); }
+    .nav-links { display: flex; gap: 6px; align-items: center; }
+    .nav-links a { color: rgba(255,255,255,0.8); font-size: 0.88rem; font-weight: 500; padding: 6px 14px; border-radius: 8px; transition: all 0.3s ease; white-space: nowrap; }
+    .nav-links a:hover { color: var(--white); background: rgba(255,255,255,0.06); }
+    .nav-links a.active { color: var(--secondary); }
+    .mdc-top-app-bar__section--align-end { display: flex; align-items: center; gap: 12px; }
+    .nav-cta { background: var(--secondary) !important; color: var(--dark) !important; font-weight: 700 !important; padding: 8px 22px !important; border-radius: 100px !important; font-size: 0.85rem !important; transition: transform 0.3s ease, box-shadow 0.3s ease !important; }
+    .nav-cta:hover { transform: translateY(-2px) !important; box-shadow: 0 8px 25px rgba(139, 195, 74, 0.4) !important; }
+    .mob-nav-toggle { display: none; background: none; border: none; color: var(--white); cursor: pointer; padding: 6px; }
+    .mob-nav-toggle .material-icons { font-size: 28px; }
+    .mob-nav-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 98; opacity: 0; transition: opacity 0.3s ease; }
+    .mob-nav-overlay.open { opacity: 1; pointer-events: all; }
+    .mob-nav { display: none; position: fixed; top: 0; right: -300px; width: 280px; height: 100%; background: var(--dark); z-index: 99; padding: 80px 28px 32px; transition: right 0.4s cubic-bezier(0.22, 1, 0.36, 1); flex-direction: column; gap: 4px; }
+    .mob-nav.open { right: 0; }
+    .mob-nav a { color: rgba(255,255,255,0.75); font-size: 1.05rem; font-weight: 500; padding: 14px 16px; border-radius: 12px; transition: all 0.3s ease; display: block; }
+    .mob-nav a:hover { background: rgba(255,255,255,0.06); color: var(--secondary); }
+    .mob-nav a.active { color: var(--secondary); }
+    .mob-nav .nav-cta { margin-top: 12px; text-align: center; display: block; font-size: 1rem !important; padding: 14px !important; }
+
+    .page-hero { padding: 160px 24px 80px; background: var(--dark); color: var(--white); text-align: center; position: relative; overflow: hidden; }
+    .page-hero-bg { position: absolute; inset: 0; background-image: url('https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1920&q=80'); background-size: cover; background-position: center; opacity: 0.08; mix-blend-mode: overlay; }
+    .page-hero * { position: relative; z-index: 1; }
+    .page-hero h1 { font-size: clamp(2.5rem, 6vw, 4rem); margin-bottom: 16px; }
+    .page-hero h1 span { color: var(--secondary); }
+    .page-hero p { color: rgba(255,255,255,0.6); max-width: 600px; margin: 0 auto; font-size: 1.05rem; line-height: 1.7; }
+
+    .section-padding { padding: 100px 24px; max-width: 1200px; margin: 0 auto; }
+    .section-label { font-family: 'Outfit', sans-serif; font-weight: 600; font-size: 0.8rem; letter-spacing: 4px; text-transform: uppercase; color: var(--secondary); margin-bottom: 12px; }
+    .section-title { font-size: clamp(1.8rem, 4vw, 3rem); line-height: 1.1; margin-bottom: 24px; }
+
+    .projects-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+    .project-card {
+      border-radius: 20px; overflow: hidden; background: var(--white);
+      border: 1px solid rgba(0,0,0,0.04); box-shadow: var(--card-shadow);
+      transition: all 0.5s cubic-bezier(0.22, 1, 0.36, 1); cursor: default;
+    }
+    .project-card:hover { transform: translateY(-8px); box-shadow: 0 20px 50px rgba(26, 77, 62, 0.12); }
+    .project-img { height: 220px; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
+    .project-img img { width: 100%; height: 100%; object-fit: cover; }
+    .project-img-overlay { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 40%, rgba(10, 31, 24, 0.7)); }
+    .project-tag { position: absolute; bottom: 16px; left: 20px; z-index: 1; display: inline-block; padding: 4px 14px; background: var(--secondary); color: var(--dark); border-radius: 100px; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.5px; }
+    .project-body { padding: 28px; }
+    .project-body h3 { font-size: 1.2rem; margin-bottom: 8px; }
+    .project-body p { font-size: 0.85rem; color: var(--text-light); line-height: 1.7; }
+    .project-location { display: flex; align-items: center; gap: 4px; font-size: 0.8rem; color: var(--text-light); margin-top: 14px; }
+    .project-location .material-icons { font-size: 16px; color: var(--secondary); }
+    .project-status { display: inline-flex; align-items: center; gap: 4px; font-size: 0.75rem; font-weight: 600; margin-bottom: 12px; }
+    .project-status .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .project-status .dot.green { background: var(--secondary); }
+    .project-status .dot.amber { background: #ffc107; }
+
+    .impact-row { background: var(--dark); color: var(--white); padding: 64px 24px; text-align: center; }
+    .impact-row-inner { max-width: 1000px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+    .impact-row-item .num { font-family: 'Outfit', sans-serif; font-size: 2.5rem; font-weight: 900; color: var(--secondary); }
+    .impact-row-item .lbl { font-size: 0.85rem; color: rgba(255,255,255,0.5); margin-top: 4px; }
+
+    .footer { background: #060f0c; color: rgba(255,255,255,0.5); padding: 64px 24px 32px; }
+    .footer-inner { max-width: 1200px; margin: 0 auto; }
+    .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 48px; margin-bottom: 48px; }
+    .footer-brand h3 { font-size: 1.5rem; color: var(--white); margin-bottom: 12px; cursor:pointer; }
+    .footer-brand h3 span { color: var(--secondary); }
+    .footer-brand p { font-size: 0.88rem; line-height: 1.7; max-width: 300px; }
+    .footer-col h4 { font-size: 0.82rem; color: var(--white); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 18px; }
+    .footer-col a { display: block; color: rgba(255,255,255,0.4); font-size: 0.88rem; margin-bottom: 10px; transition: color 0.3s ease; }
+    .footer-col a:hover { color: var(--secondary); }
+    .footer-bottom { border-top: 1px solid rgba(255,255,255,0.05); padding-top: 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
+    .footer-social { display: flex; gap: 12px; }
+    .footer-social a { width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.06); display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,0.3); transition: all 0.3s ease; }
+    .footer-social a:hover { border-color: var(--secondary); color: var(--secondary); transform: translateY(-3px); }
+    .footer-social a .material-icons { font-size: 20px; }
+
+    @media (max-width: 1024px) { .projects-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 768px) {
+      .nav-links { display: none; } .mob-nav-toggle { display: flex; } .mob-nav-overlay { display: block; pointer-events: none; } .mob-nav-overlay.open { pointer-events: all; } .mob-nav { display: flex; }
+      .projects-grid { grid-template-columns: 1fr; }
+      .impact-row-inner { grid-template-columns: 1fr; gap: 24px; }
+      .footer-grid { grid-template-columns: 1fr 1fr; gap: 28px; }
+      .section-padding { padding: 72px 20px; }
+      .page-hero { padding: 140px 20px 60px; }
+    }
+    @media (max-width: 480px) { .footer-grid { grid-template-columns: 1fr; } .footer-bottom { flex-direction: column; text-align: center; } }
+  </style>
+</head>
+<body>
+
+  <div class="mob-nav-overlay" id="navOverlay"></div>
+  <nav class="mob-nav" id="mobNav">
+    <a href="index.html">Inicio</a>
+    <a href="index.html#about">Nosotros</a>
+    <a href="index.html#impact">Impacto</a>
+    <a href="servicios.html">Servicios</a>
+    <a href="proyectos.html" class="active">Proyectos</a>
+    <a href="contacto.html">Contacto</a>
+    <a href="contacto.html" class="nav-cta">Cotizar</a>
+  </nav>
+
+  <header class="mdc-top-app-bar" id="topBar">
+    <div class="mdc-top-app-bar__row">
+      <section class="mdc-top-app-bar__section mdc-top-app-bar__section--align-start">
+        <span class="mdc-top-app-bar__title" onclick="window.location='index.html'">EMPRESA <span>CARBON</span></span>
+      </section>
+      <section class="mdc-top-app-bar__section mdc-top-app-bar__section--align-end">
+        <div class="nav-links">
+          <a href="index.html">Inicio</a>
+          <a href="index.html#about">Nosotros</a>
+          <a href="index.html#impact">Impacto</a>
+          <a href="servicios.html">Servicios</a>
+          <a href="proyectos.html" class="active">Proyectos</a>
+          <a href="contacto.html" class="nav-cta">Cotizar</a>
+        </div>
+        <button class="mob-nav-toggle" id="navToggle" aria-label="Menú"><span class="material-icons">menu</span></button>
+      </section>
+    </div>
+  </header>
+
+  <section class="page-hero">
+    <div class="page-hero-bg"></div>
+    <div class="section-label">Proyectos</div>
+    <h1>Nuestras <span>iniciativas</span> activas</h1>
+    <p>Conoce los proyectos de carbono forestal que desarrollamos en colaboración con comunidades locales en diversas regiones de México.</p>
+  </section>
+
+  <section>
+    <div class="section-padding">
+      <div class="section-label">En desarrollo</div>
+      <div class="section-title">Proyectos activos</div>
+      <div class="projects-grid" id="projectsGrid">
+        <div class="project-card">
+          <div class="project-img" style="background:var(--gradient);">
+            <img src="https://images.unsplash.com/photo-1511497584788-876760111969?w=600&q=80" alt="Bosque Tropical" loading="lazy">
+            <div class="project-img-overlay"></div>
+            <div class="project-tag">Conservación</div>
+          </div>
+          <div class="project-body">
+            <div class="project-status"><span class="dot green"></span> Activo</div>
+            <h3>Bosque Tropical</h3>
+            <p>Conservación de bosque tropical en colaboración con comunidades para la generación de créditos de carbono certificados.</p>
+            <div class="project-location"><span class="material-icons">location_on</span> Chiapas, México</div>
+          </div>
+        </div>
+        <div class="project-card">
+          <div class="project-img" style="background:var(--gradient);">
+            <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&q=80" alt="Manglar Vivo" loading="lazy">
+            <div class="project-img-overlay"></div>
+            <div class="project-tag">Restauración</div>
+          </div>
+          <div class="project-body">
+            <div class="project-status"><span class="dot green"></span> Activo</div>
+            <h3>Manglar Vivo</h3>
+            <p>Restauración de ecosistemas de manglar para captura de carbono azul y protección de la biodiversidad costera.</p>
+            <div class="project-location"><span class="material-icons">location_on</span> Yucatán, México</div>
+          </div>
+        </div>
+        <div class="project-card">
+          <div class="project-img" style="background:var(--gradient);">
+            <img src="https://images.unsplash.com/photo-1470071459604-6d6fe0e6b7e1?w=600&q=80" alt="Corredor Biológico" loading="lazy">
+            <div class="project-img-overlay"></div>
+            <div class="project-tag">Reforestación</div>
+          </div>
+          <div class="project-body">
+            <div class="project-status"><span class="dot green"></span> Activo</div>
+            <h3>Corredor Biológico</h3>
+            <p>Reforestación de corredores biológicos para conectar hábitats y promover la biodiversidad en la región.</p>
+            <div class="project-location"><span class="material-icons">location_on</span> Oaxaca, México</div>
+          </div>
+        </div>
+        <div class="project-card">
+          <div class="project-img" style="background:var(--gradient);">
+            <img src="https://images.unsplash.com/photo-1440342359743-84fcb8c21f21?w=600&q=80" alt="Selva Maya" loading="lazy">
+            <div class="project-img-overlay"></div>
+            <div class="project-tag">Conservación</div>
+          </div>
+          <div class="project-body">
+            <div class="project-status"><span class="dot amber"></span> En desarrollo</div>
+            <h3>Selva Maya</h3>
+            <p>Protección de la Selva Maya mediante mecanismos de pago por servicios ambientales y carbono forestal.</p>
+            <div class="project-location"><span class="material-icons">location_on</span> Campeche, México</div>
+          </div>
+        </div>
+        <div class="project-card">
+          <div class="project-img" style="background:var(--gradient);">
+            <img src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=600&q=80" alt="Bosque Templado" loading="lazy">
+            <div class="project-img-overlay"></div>
+            <div class="project-tag">Conservación</div>
+          </div>
+          <div class="project-body">
+            <div class="project-status"><span class="dot amber"></span> En desarrollo</div>
+            <h3>Bosque Templado</h3>
+            <p>Conservación de bosque templado y captura de carbono en colaboración con ejidos forestales.</p>
+            <div class="project-location"><span class="material-icons">location_on</span> Durango, México</div>
+          </div>
+        </div>
+        <div class="project-card">
+          <div class="project-img" style="background:var(--gradient);">
+            <img src="https://images.unsplash.com/photo-1433086966358-54859d0ed716?w=600&q=80" alt="Restauración de Cuencas" loading="lazy">
+            <div class="project-img-overlay"></div>
+            <div class="project-tag">Restauración</div>
+          </div>
+          <div class="project-body">
+            <div class="project-status"><span class="dot amber"></span> En desarrollo</div>
+            <h3>Restauración de Cuencas</h3>
+            <p>Restauración de cuencas hidrológicas mediante reforestación ribereña y conservación de suelos.</p>
+            <div class="project-location"><span class="material-icons">location_on</span> Veracruz, México</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="impact-row">
+    <div class="impact-row-inner">
+      <div class="impact-row-item">
+        <div class="num">150K+</div>
+        <div class="lbl">Hectáreas bajo conservación</div>
+      </div>
+      <div class="impact-row-item">
+        <div class="num">1M+</div>
+        <div class="lbl">Toneladas de CO₂ mitigadas</div>
+      </div>
+      <div class="impact-row-item">
+        <div class="num">2,500+</div>
+        <div class="lbl">Familias beneficiadas</div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <h3 onclick="window.location='index.html'">EMPRESA <span>CARBON</span></h3>
+          <p>Soluciones de carbono forestal para un futuro sostenible.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Compañía</h4>
+          <a href="index.html">Inicio</a>
+          <a href="index.html#about">Nosotros</a>
+          <a href="index.html#impact">Impacto</a>
+          <a href="servicios.html">Servicios</a>
+          <a href="proyectos.html">Proyectos</a>
+        </div>
+        <div class="footer-col">
+          <h4>Recursos</h4>
+          <a href="#">Preguntas frecuentes</a>
+          <a href="#">Blog</a>
+          <a href="#">Descargables</a>
+          <a href="#">Aviso de privacidad</a>
+        </div>
+        <div class="footer-col">
+          <h4>Contacto</h4>
+          <a href="contacto.html">contacto@empresacarbon.com</a>
+          <a href="contacto.html">+52 (555) 123-4567</a>
+          <a href="contacto.html">Ciudad de México</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 EMPRESA CARBON</span>
+        <div class="footer-social">
+          <a href="#" aria-label="LinkedIn"><span class="material-icons">linked_camera</span></a>
+          <a href="#" aria-label="Facebook"><span class="material-icons">facebook</span></a>
+          <a href="#" aria-label="Instagram"><span class="material-icons">camera_alt</span></a>
+          <a href="#" aria-label="YouTube"><span class="material-icons">play_circle</span></a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
+      const navToggle = document.getElementById('navToggle');
+      const mobNav = document.getElementById('mobNav');
+      const navOverlay = document.getElementById('navOverlay');
+      function openNav() { mobNav.classList.add('open'); navOverlay.classList.add('open'); document.body.style.overflow = 'hidden'; }
+      function closeNav() { mobNav.classList.remove('open'); navOverlay.classList.remove('open'); document.body.style.overflow = ''; }
+      navToggle.addEventListener('click', openNav);
+      navOverlay.addEventListener('click', closeNav);
+
+      const topBar = document.getElementById('topBar');
+      ScrollTrigger.create({ start: 'top -80', onEnter: function() { topBar.classList.add('mdc-top-app-bar--scrolled'); }, onLeaveBack: function() { topBar.classList.remove('mdc-top-app-bar--scrolled'); } });
+
+      gsap.from('.page-hero h1', { opacity: 0, y: 40, duration: 1, delay: 0.3, ease: 'power3.out' });
+      gsap.from('.page-hero p', { opacity: 0, y: 30, duration: 1, delay: 0.5, ease: 'power3.out' });
+
+      gsap.to('.project-card', { scrollTrigger: { trigger: '#projectsGrid', start: 'top 80%' }, opacity: 1, y: 0, duration: 0.7, stagger: 0.12, ease: 'power3.out' });
+      gsap.set('.project-card', { opacity: 0, y: 40 });
+    });
+  </script>
+</body>
+</html>

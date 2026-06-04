@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Nosotros — Carbon Oaxaca</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;700&family=Inter:wght@300;400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<style>
+  :root { --bg:#f4f1ea; --ink:#1d2a1d; --moss:#3d5e3a; --leaf:#7ba05b; --cream:#ebe6d9; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { background: var(--bg); color: var(--ink); font-family: 'Inter', sans-serif; overflow-x: hidden; }
+  a { color: inherit; text-decoration: none; }
+
+  nav { position: fixed; top:0; left:0; right:0; z-index:100; display:flex; justify-content:space-between; align-items:center; padding:22px 48px; backdrop-filter: blur(10px); background: rgba(244,241,234,0.75); border-bottom: 1px solid rgba(29,42,29,0.08); }
+  .brand { font-family: 'Cormorant Garamond', serif; font-size: 24px; font-weight: 700; }
+  .brand span { color: var(--leaf); font-style: italic; }
+  .nav-links { display:flex; gap:36px; font-size:13px; letter-spacing:1px; }
+  .nav-links a { position:relative; padding-bottom:4px; transition:0.3s; }
+  .nav-links a::after { content:''; position:absolute; bottom:0; left:0; width:0; height:1px; background: var(--moss); transition: width 0.3s; }
+  .nav-links a:hover::after, .nav-links a.active::after { width:100%; }
+  .nav-links a.active { color: var(--moss); }
+  .back-link { font-size:11px; letter-spacing:2px; padding:8px 16px; border:1px solid var(--ink); border-radius:999px; transition:0.3s; }
+  .back-link:hover { background: var(--ink); color: var(--bg); }
+  .hamburger { display:none; flex-direction:column; gap:5px; cursor:pointer; background:none; border:none; padding:8px; z-index:300; }
+  .hamburger span { width:24px; height:2px; background:var(--ink); transition:0.3s; border-radius:2px; }
+  .hamburger.open span:nth-child(1) { transform:rotate(45deg) translate(5px,5px); }
+  .hamburger.open span:nth-child(2) { opacity:0; }
+  .hamburger.open span:nth-child(3) { transform:rotate(-45deg) translate(5px,-5px); }
+
+  /* Fondo de árboles simplificado */
+  .forest-bg { position: fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden; opacity: 0.8; }
+  .tree-bg { position:absolute; bottom:0; width:110%; left:-5%; opacity:0.08; }
+
+  .leaves { position: fixed; inset:0; pointer-events:none; z-index:1; overflow:hidden; }
+  .leaf-particle { position:absolute; width:12px; height:16px; background: var(--leaf); opacity:0.4; border-radius:0 100% 0 100%; transform: rotate(45deg); }
+
+  .content { position: relative; z-index: 2; }
+
+  /* HERO PAGE */
+  .page-hero { padding: 180px 48px 80px; }
+  .crumb { font-size: 11px; letter-spacing: 4px; color: var(--moss); margin-bottom: 24px; }
+  .page-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(56px, 9vw, 140px); line-height: 0.95; font-weight: 500; letter-spacing: -2px; }
+  .page-title em { font-style: italic; color: var(--leaf); }
+  .page-lead { max-width: 720px; font-size: 18px; line-height: 1.7; opacity: 0.85; margin-top: 32px; }
+
+  /* HISTORIA */
+  .section { padding: 100px 48px; position: relative; z-index: 2; }
+  .h2 { font-family: 'Cormorant Garamond', serif; font-size: clamp(36px, 5vw, 64px); line-height: 1.05; font-weight: 500; max-width: 800px; }
+  .h2 em { font-style: italic; color: var(--leaf); }
+  .label { font-size: 11px; letter-spacing: 4px; color: var(--moss); margin-bottom: 16px; }
+
+  .timeline { margin-top: 60px; display: grid; grid-template-columns: 1fr 2fr; gap: 60px; }
+  .timeline-img { height: 540px; border-radius: 24px; overflow: hidden; position: sticky; top: 120px; }
+  .timeline-img img { width:100%; height:100%; object-fit: cover; }
+  .timeline-list { display: flex; flex-direction: column; gap: 40px; }
+  .ti-item {
+    background: var(--cream); padding: 32px 36px; border-radius: 20px;
+    border: 1px solid rgba(29,42,29,0.06);
+  }
+  .ti-year { font-family: 'Cormorant Garamond', serif; font-size: 48px; font-style: italic; color: var(--leaf); line-height: 1; }
+  .ti-item h3 { font-family: 'Cormorant Garamond', serif; font-size: 28px; margin: 10px 0; }
+  .ti-item p { font-size: 14px; line-height: 1.7; opacity: 0.8; }
+
+  /* EQUIPO */
+  .team-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-top: 60px; }
+  .person { background: var(--cream); border-radius: 20px; overflow: hidden; }
+  .person .photo { aspect-ratio: 4/5; overflow: hidden; }
+  .person .photo img { width:100%; height:100%; object-fit: cover; filter: sepia(0.1); transition: 0.6s; }
+  .person:hover .photo img { transform: scale(1.06); }
+  .person .body { padding: 22px 24px 28px; }
+  .person h4 { font-family: 'Cormorant Garamond', serif; font-size: 22px; }
+  .person .role { font-size: 12px; letter-spacing: 2px; color: var(--moss); margin-top: 4px; }
+
+  /* VALORES */
+  .values { background: var(--cream); }
+  .values-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-top: 60px; }
+  .value-item { padding: 32px; background: var(--bg); border-radius: 20px; }
+  .value-item .icon { width: 56px; height: 56px; border-radius: 50%; background: var(--leaf); color: var(--bg); display:flex; align-items:center; justify-content:center; font-family:'Cormorant Garamond',serif; font-size:28px; margin-bottom: 24px; }
+  .value-item h4 { font-family:'Cormorant Garamond',serif; font-size: 26px; margin-bottom: 12px; }
+  .value-item p { font-size: 14px; line-height: 1.65; opacity: 0.78; }
+
+  /* CTA */
+  .cta-strip { padding: 100px 48px; text-align:center; }
+  .cta-strip h2 { font-family:'Cormorant Garamond',serif; font-size: clamp(36px,5vw,64px); line-height:1; }
+  .cta-strip h2 em { color: var(--leaf); font-style: italic; }
+  .btn { display:inline-flex; align-items:center; gap:10px; padding: 16px 32px; border-radius: 999px; font-size: 13px; letter-spacing: 2px; margin-top: 32px; transition:0.3s; }
+  .btn-primary { background: var(--moss); color: #fff; }
+  .btn-primary:hover { background: var(--ink); transform: translateY(-2px); }
+
+  footer { padding: 40px 48px; display: flex; justify-content: space-between; font-size: 12px; opacity: 0.7; border-top: 1px solid rgba(29,42,29,0.1); position: relative; z-index: 2; background: var(--bg); }
+
+  @media (max-width: 900px) {
+    nav { padding: 16px 20px; } .hamburger { display:flex; } .nav-links { display:none; } .nav-links.open { display:flex; position:fixed; inset:0; flex-direction:column; justify-content:center; align-items:center; background:var(--bg); z-index:250; gap:32px; font-size:20px; }
+    .page-hero, .section { padding: 120px 20px 60px; }
+    .timeline, .team-grid, .values-grid { grid-template-columns: 1fr; gap: 24px; }
+    .timeline-img { height: 280px; position: static; }
+    footer { flex-direction: column; gap: 12px; padding: 30px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="forest-bg">
+  <svg class="tree-bg" viewBox="0 0 1600 600" preserveAspectRatio="xMidYEnd slice">
+    <g fill="#1d2a1d">
+      <path d="M0,600 L0,420 Q40,360 80,400 Q120,340 160,390 Q200,330 240,380 Q280,360 320,400 Q360,350 400,395 Q440,330 480,385 Q520,360 560,395 Q600,340 640,390 Q680,350 720,395 Q760,330 800,385 Q840,360 880,395 Q920,340 960,390 Q1000,360 1040,395 Q1080,340 1120,390 Q1160,350 1200,395 Q1240,330 1280,385 Q1320,360 1360,395 Q1400,340 1440,390 Q1480,360 1520,395 Q1560,340 1600,395 L1600,600 Z"/>
+    </g>
+  </svg>
+</div>
+<div class="leaves" id="leaves"></div>
+
+<nav>
+  <a href="diseno1.html" class="brand">Carbon<span> Oaxaca.</span></a>
+  <div class="nav-links">
+    <a href="diseno1.html">Inicio</a>
+    <a href="d1-nosotros.html" class="active">Nosotros</a>
+    <a href="d1-servicios.html">Servicios</a>
+    <a href="d1-proyectos.html">Proyectos</a>
+    <a href="d1-contacto.html">Contacto</a>
+  </div>
+  <a href="index.html" class="back-link">← MENÚ</a>
+  <button class="hamburger" id="hamburger" aria-label="Menú">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<div class="content">
+
+<section class="page-hero">
+  <div class="crumb">INICIO / NOSOTROS</div>
+  <h1 class="page-title anim">Una historia<br/>de <em>raíces</em>.</h1>
+  <p class="page-lead anim">Nacimos en 2019 en una asamblea comunitaria en Ixtlán de Juárez. Desde entonces, nuestra única tarea ha sido la misma: tender un puente honesto entre el mercado global de carbono y las comunidades forestales de Oaxaca.</p>
+</section>
+
+<section class="section">
+  <div class="label">— LÍNEA DEL TIEMPO</div>
+  <h2 class="h2 anim">Siete años<br/>cultivando <em>confianza</em>.</h2>
+  <div class="timeline">
+    <div class="timeline-img anim"><img src="https://images.unsplash.com/photo-1502082553048-f009c37129b9?w=1400&q=80" alt="" /></div>
+    <div class="timeline-list">
+      <div class="ti-item anim"><div class="ti-year">2019</div><h3>Fundación</h3><p>Un grupo de ingenieros forestales y representantes comunitarios firma el acta constitutiva en Ixtlán de Juárez. La primera operación: 320 hectáreas de manejo forestal.</p></div>
+      <div class="ti-item anim"><div class="ti-year">2021</div><h3>Primera certificación VCS</h3><p>Auditoría completa con SCS Global Services. Emisión de los primeros 80,000 créditos verificados.</p></div>
+      <div class="ti-item anim"><div class="ti-year">2023</div><h3>Expansión Costa</h3><p>Iniciamos operaciones de Blue Carbon en manglares de la Costa Chica. Tres comunidades chatinas se suman al programa.</p></div>
+      <div class="ti-item anim"><div class="ti-year">2025</div><h3>Plataforma MRV</h3><p>Lanzamos nuestra plataforma propia de monitoreo, reporte y verificación con datos satelitales en tiempo real.</p></div>
+      <div class="ti-item anim"><div class="ti-year">2026</div><h3>Hoy</h3><p>14,500 hectáreas bajo manejo, 12 comunidades, 2.8M de toneladas capturadas. Y apenas empezamos.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section values">
+  <div class="label">— VALORES</div>
+  <h2 class="h2 anim">Lo que <em>nos guía</em>.</h2>
+  <div class="values-grid">
+    <div class="value-item anim"><div class="icon">✦</div><h4>Comunidad primero</h4><p>El 60% de cada peso ingresado regresa directamente a las asambleas comunitarias propietarias del bosque.</p></div>
+    <div class="value-item anim"><div class="icon">❋</div><h4>Ciencia honesta</h4><p>Monitoreo satelital + verificación en campo. No hay créditos sin coordenadas, fecha y responsable técnico.</p></div>
+    <div class="value-item anim"><div class="icon">✿</div><h4>Largo plazo</h4><p>Compromisos mínimos de 20 años. La tierra no responde al ciclo trimestral de los mercados financieros.</p></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="label">— EQUIPO</div>
+  <h2 class="h2 anim">Quienes hacen<br/>posible <em>este trabajo</em>.</h2>
+  <div class="team-grid">
+    <div class="person anim"><div class="photo"><img src="https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=600&q=80" alt="" /></div><div class="body"><h4>Marisol Ramírez</h4><div class="role">DIRECTORA GENERAL</div></div></div>
+    <div class="person anim"><div class="photo"><img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=600&q=80" alt="" /></div><div class="body"><h4>Ernesto Hernández</h4><div class="role">DIRECTOR FORESTAL</div></div></div>
+    <div class="person anim"><div class="photo"><img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=600&q=80" alt="" /></div><div class="body"><h4>Lucía Vásquez</h4><div class="role">RELACIONES COMUNITARIAS</div></div></div>
+    <div class="person anim"><div class="photo"><img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=600&q=80" alt="" /></div><div class="body"><h4>Diego Martínez</h4><div class="role">CIENCIA Y DATOS</div></div></div>
+  </div>
+</section>
+
+<section class="cta-strip">
+  <h2 class="anim">¿Te interesa<br/><em>trabajar</em> con nosotros?</h2>
+  <a href="d1-contacto.html" class="btn btn-primary anim">Contáctanos →</a>
+</section>
+
+<footer>
+  <div>© 2026 Carbon Oaxaca — México</div>
+  <div>hola@carbonoaxaca.mx · +52 951 000 0000</div>
+</footer>
+
+</div>
+
+<script>
+  gsap.registerPlugin(ScrollTrigger);
+  gsap.from(".page-title", { y:60, opacity:0, duration:1.2, ease:"power3.out" });
+  gsap.utils.toArray(".anim").forEach(el => {
+    gsap.from(el, { y:40, opacity:0, duration:1, ease:"power3.out", scrollTrigger: { trigger: el, start:"top 88%" } });
+  });
+
+  // Hojas
+  const lc = document.getElementById("leaves");
+  const colors = ["#7ba05b", "#3d5e3a", "#c89c5a"];
+  for (let i = 0; i < 12; i++) {
+    const leaf = document.createElement("div");
+    leaf.className = "leaf-particle";
+    leaf.style.background = colors[Math.floor(Math.random()*colors.length)];
+    leaf.style.left = Math.random()*100 + "vw";
+    leaf.style.top = -50 + "px";
+    leaf.style.opacity = 0.25 + Math.random()*0.4;
+    lc.appendChild(leaf);
+    gsap.to(leaf, { y: window.innerHeight + 100, x: (Math.random()-0.5)*300, rotation: 360, duration: 12 + Math.random()*10, ease: "none", repeat:-1, delay: Math.random()*12 });
+  }
+  document.getElementById('hamburger').addEventListener('click', function() {
+    document.querySelector('.nav-links').classList.toggle('open');
+    this.classList.toggle('open');
+  });
+</script>
+</body>
+</html>

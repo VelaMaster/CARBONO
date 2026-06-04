@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Proyectos — Carbon Oaxaca</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;700&family=Inter:wght@300;400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<style>
+  :root { --bg:#f4f1ea; --ink:#1d2a1d; --moss:#3d5e3a; --leaf:#7ba05b; --cream:#ebe6d9; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { background: var(--bg); color: var(--ink); font-family: 'Inter', sans-serif; overflow-x: hidden; }
+  a { color: inherit; text-decoration: none; }
+
+  nav { position: fixed; top:0; left:0; right:0; z-index:100; display:flex; justify-content:space-between; align-items:center; padding:22px 48px; backdrop-filter: blur(10px); background: rgba(244,241,234,0.75); border-bottom: 1px solid rgba(29,42,29,0.08); }
+  .brand { font-family: 'Cormorant Garamond', serif; font-size: 24px; font-weight: 700; }
+  .brand span { color: var(--leaf); font-style: italic; }
+  .nav-links { display:flex; gap:36px; font-size:13px; letter-spacing:1px; }
+  .nav-links a { position:relative; padding-bottom:4px; transition:0.3s; }
+  .nav-links a::after { content:''; position:absolute; bottom:0; left:0; width:0; height:1px; background: var(--moss); transition: width 0.3s; }
+  .nav-links a:hover::after, .nav-links a.active::after { width:100%; }
+  .nav-links a.active { color: var(--moss); }
+  .back-link { font-size:11px; letter-spacing:2px; padding:8px 16px; border:1px solid var(--ink); border-radius:999px; transition:0.3s; }
+  .back-link:hover { background: var(--ink); color: var(--bg); }
+  .hamburger { display:none; flex-direction:column; gap:5px; cursor:pointer; background:none; border:none; padding:8px; z-index:300; }
+  .hamburger span { width:24px; height:2px; background:var(--ink); transition:0.3s; border-radius:2px; }
+  .hamburger.open span:nth-child(1) { transform:rotate(45deg) translate(5px,5px); }
+  .hamburger.open span:nth-child(2) { opacity:0; }
+  .hamburger.open span:nth-child(3) { transform:rotate(-45deg) translate(5px,-5px); }
+
+  .forest-bg { position: fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden; opacity: 0.7; }
+  .tree-bg { position:absolute; bottom:0; width:110%; left:-5%; opacity:0.1; }
+  .leaves { position: fixed; inset:0; pointer-events:none; z-index:1; overflow:hidden; }
+  .leaf-particle { position:absolute; width:12px; height:16px; background: var(--leaf); opacity:0.4; border-radius:0 100% 0 100%; transform: rotate(45deg); }
+
+  .content { position: relative; z-index: 2; }
+
+  .page-hero { padding: 180px 48px 60px; }
+  .crumb { font-size: 11px; letter-spacing: 4px; color: var(--moss); margin-bottom: 24px; }
+  .page-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(56px, 9vw, 140px); line-height: 0.95; font-weight: 500; letter-spacing: -2px; }
+  .page-title em { font-style: italic; color: var(--leaf); }
+  .page-lead { max-width: 720px; font-size: 18px; line-height: 1.7; opacity: 0.85; margin-top: 32px; }
+
+  /* Filtros */
+  .filters { padding: 0 48px 40px; display: flex; gap: 12px; flex-wrap: wrap; }
+  .chip { padding: 10px 20px; border-radius: 999px; border: 1px solid rgba(29,42,29,0.2); font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; cursor: pointer; transition: 0.3s; }
+  .chip.active, .chip:hover { background: var(--moss); color: var(--bg); border-color: var(--moss); }
+
+  /* Grid proyectos */
+  .projects-page { padding: 0 48px 100px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .project-card { background: var(--cream); border-radius: 24px; overflow: hidden; display: flex; flex-direction: column; transition: 0.3s; }
+  .project-card:hover { transform: translateY(-8px); box-shadow: 0 30px 60px rgba(29,42,29,0.12); }
+  .project-card .photo { aspect-ratio: 4/3; overflow: hidden; }
+  .project-card .photo img { width:100%; height:100%; object-fit: cover; transition: 0.8s; }
+  .project-card:hover .photo img { transform: scale(1.08); }
+  .project-card .body { padding: 28px 28px 32px; flex: 1; display: flex; flex-direction: column; }
+  .project-card .tags { display: flex; gap: 8px; margin-bottom: 16px; }
+  .project-card .tag { font-size: 10px; letter-spacing: 1.5px; padding: 4px 10px; background: var(--moss); color: var(--bg); border-radius: 999px; }
+  .project-card h3 { font-family: 'Cormorant Garamond', serif; font-size: 32px; line-height: 1; margin-bottom: 8px; }
+  .project-card .region { font-size: 12px; letter-spacing: 2px; color: var(--moss); margin-bottom: 16px; }
+  .project-card p { font-size: 14px; line-height: 1.6; opacity: 0.78; margin-bottom: 20px; flex: 1; }
+  .project-card .stats { display: flex; justify-content: space-between; padding-top: 16px; border-top: 1px solid rgba(29,42,29,0.1); }
+  .project-card .stats .stat { display: flex; flex-direction: column; }
+  .project-card .stats .v { font-family:'Cormorant Garamond',serif; font-size: 22px; color: var(--moss); }
+  .project-card .stats .l { font-size: 10px; letter-spacing: 1.5px; opacity: 0.6; }
+
+  /* Mapa zona */
+  .map-section { padding: 100px 48px; background: var(--cream); position: relative; z-index: 2; }
+  .map-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 60px; align-items: center; margin-top: 60px; }
+  .map-text h3 { font-family:'Cormorant Garamond',serif; font-size: clamp(32px,4vw,48px); line-height: 1.05; margin-bottom: 24px; }
+  .map-text p { font-size: 15px; line-height: 1.7; opacity: 0.85; max-width: 480px; }
+  .map-svg { width: 100%; height: 500px; background: var(--bg); border-radius: 24px; padding: 30px; position: relative; }
+
+  .label { font-size: 11px; letter-spacing: 4px; color: var(--moss); margin-bottom: 16px; }
+  .h2 { font-family: 'Cormorant Garamond', serif; font-size: clamp(36px,5vw,64px); line-height: 1.05; font-weight: 500; max-width: 800px; }
+  .h2 em { font-style: italic; color: var(--leaf); }
+
+  .cta-strip { padding: 100px 48px; text-align:center; }
+  .cta-strip h2 { font-family:'Cormorant Garamond',serif; font-size: clamp(36px,5vw,64px); line-height:1; }
+  .cta-strip h2 em { color: var(--leaf); font-style: italic; }
+  .btn { display:inline-flex; align-items:center; gap:10px; padding: 16px 32px; border-radius: 999px; font-size: 13px; letter-spacing: 2px; margin-top: 32px; transition:0.3s; }
+  .btn-primary { background: var(--moss); color: #fff; }
+  .btn-primary:hover { background: var(--ink); transform: translateY(-2px); }
+
+  footer { padding: 40px 48px; display: flex; justify-content: space-between; font-size: 12px; opacity: 0.7; border-top: 1px solid rgba(29,42,29,0.1); position: relative; z-index: 2; background: var(--bg); }
+
+  @media (max-width: 900px) {
+    nav { padding: 16px 20px; } .hamburger { display:flex; } .nav-links { display:none; } .nav-links.open { display:flex; position:fixed; inset:0; flex-direction:column; justify-content:center; align-items:center; background:var(--bg); z-index:250; gap:32px; font-size:20px; }
+    .page-hero, .filters, .projects-page, .map-section, .cta-strip { padding-left: 20px; padding-right: 20px; }
+    .projects-page, .map-grid { grid-template-columns: 1fr; gap: 24px; }
+    .map-svg { height: 400px; }
+    footer { flex-direction: column; gap: 12px; padding: 30px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="forest-bg">
+  <svg class="tree-bg" viewBox="0 0 1600 600" preserveAspectRatio="xMidYEnd slice">
+    <g fill="#7ba05b">
+      <g transform="translate(140,600)"><path d="M-8,0 L-8,-100 L8,-100 L8,0 Z M-55,-100 Q0,-260 55,-100 Z M-40,-200 Q0,-300 40,-200 Z" fill="#7ba05b"/></g>
+      <g transform="translate(540,600)"><path d="M-10,0 L-10,-120 L10,-120 L10,0 Z M-65,-120 Q0,-300 65,-120 Z M-50,-220 Q0,-330 50,-220 Z" fill="#7ba05b"/></g>
+      <g transform="translate(940,600)"><path d="M-8,0 L-8,-110 L8,-110 L8,0 Z M-55,-110 Q0,-280 55,-110 Z M-40,-210 Q0,-320 40,-210 Z" fill="#7ba05b"/></g>
+      <g transform="translate(1340,600)"><path d="M-10,0 L-10,-130 L10,-130 L10,0 Z M-65,-130 Q0,-310 65,-130 Z M-50,-230 Q0,-340 50,-230 Z" fill="#7ba05b"/></g>
+    </g>
+  </svg>
+</div>
+<div class="leaves" id="leaves"></div>
+
+<nav>
+  <a href="diseno1.html" class="brand">Carbon<span> Oaxaca.</span></a>
+  <div class="nav-links">
+    <a href="diseno1.html">Inicio</a>
+    <a href="d1-nosotros.html">Nosotros</a>
+    <a href="d1-servicios.html">Servicios</a>
+    <a href="d1-proyectos.html" class="active">Proyectos</a>
+    <a href="d1-contacto.html">Contacto</a>
+  </div>
+  <a href="index.html" class="back-link">← MENÚ</a>
+  <button class="hamburger" id="hamburger" aria-label="Menú">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<div class="content">
+
+<section class="page-hero">
+  <div class="crumb">INICIO / PROYECTOS</div>
+  <h1 class="page-title anim">Bosques<br/>con <em>nombre</em>.</h1>
+  <p class="page-lead anim">Cada proyecto tiene coordenadas, una comunidad responsable y un horizonte de al menos 20 años. Estos son los frentes activos durante 2026 en Oaxaca.</p>
+</section>
+
+<div class="filters">
+  <div class="chip active">TODOS</div>
+  <div class="chip">SIERRA NORTE</div>
+  <div class="chip">MIXTECA</div>
+  <div class="chip">SIERRA SUR</div>
+  <div class="chip">COSTA</div>
+  <div class="chip">ISTMO</div>
+</div>
+
+<div class="projects-page">
+
+  <a href="#" class="project-card anim">
+    <div class="photo"><img src="https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=1200&q=80" alt="" /></div>
+    <div class="body">
+      <div class="tags"><span class="tag">VCS</span><span class="tag">PINO-ENCINO</span></div>
+      <h3>Ixtlán de Juárez</h3>
+      <div class="region">SIERRA NORTE · ZAPOTECA</div>
+      <p>Bosque comunitario gestionado por la asamblea de Ixtlán desde 1986. Manejo forestal certificado y carbono adicional.</p>
+      <div class="stats">
+        <div class="stat"><div class="v">3,200</div><div class="l">HECTÁREAS</div></div>
+        <div class="stat"><div class="v">820k</div><div class="l">tCO₂</div></div>
+        <div class="stat"><div class="v">2019</div><div class="l">DESDE</div></div>
+      </div>
+    </div>
+  </a>
+
+  <a href="#" class="project-card anim">
+    <div class="photo"><img src="https://images.unsplash.com/photo-1502082553048-f009c37129b9?w=1200&q=80" alt="" /></div>
+    <div class="body">
+      <div class="tags"><span class="tag">GOLD</span><span class="tag">RESTAURACIÓN</span></div>
+      <h3>Mixteca Alta</h3>
+      <div class="region">MIXTECA · TLAXIACO</div>
+      <p>Restauración de suelos erosionados con plantación de huizache, mezquite y agave maguey. Trabajo con cinco asambleas.</p>
+      <div class="stats">
+        <div class="stat"><div class="v">1,850</div><div class="l">HECTÁREAS</div></div>
+        <div class="stat"><div class="v">640k</div><div class="l">tCO₂</div></div>
+        <div class="stat"><div class="v">2021</div><div class="l">DESDE</div></div>
+      </div>
+    </div>
+  </a>
+
+  <a href="#" class="project-card anim">
+    <div class="photo"><img src="https://images.unsplash.com/photo-1426604966848-d7adac402bff?w=1200&q=80" alt="" /></div>
+    <div class="body">
+      <div class="tags"><span class="tag">VCS</span><span class="tag">CUENCA</span></div>
+      <h3>Sierra Sur</h3>
+      <div class="region">CUENCA RÍO ATOYAC</div>
+      <p>Conservación de bosque mesófilo de montaña y reforestación con encino oaxaqueño. Programa de pago por servicios ambientales.</p>
+      <div class="stats">
+        <div class="stat"><div class="v">2,400</div><div class="l">HECTÁREAS</div></div>
+        <div class="stat"><div class="v">580k</div><div class="l">tCO₂</div></div>
+        <div class="stat"><div class="v">2022</div><div class="l">DESDE</div></div>
+      </div>
+    </div>
+  </a>
+
+  <a href="#" class="project-card anim">
+    <div class="photo"><img src="https://images.unsplash.com/photo-1418065460487-3e41a6c84dc5?w=1200&q=80" alt="" /></div>
+    <div class="body">
+      <div class="tags"><span class="tag">BLUE</span><span class="tag">MANGLAR</span></div>
+      <h3>Costa Chica</h3>
+      <div class="region">PINOTEPA · CHATINOS</div>
+      <p>Restauración y conservación de manglares y dunas costeras con comunidades chatinas. La captura más eficiente por hectárea.</p>
+      <div class="stats">
+        <div class="stat"><div class="v">1,100</div><div class="l">HECTÁREAS</div></div>
+        <div class="stat"><div class="v">1.25M</div><div class="l">tCO₂</div></div>
+        <div class="stat"><div class="v">2023</div><div class="l">DESDE</div></div>
+      </div>
+    </div>
+  </a>
+
+  <a href="#" class="project-card anim">
+    <div class="photo"><img src="https://images.unsplash.com/photo-1497436072909-60f360e1d4b1?w=1200&q=80" alt="" /></div>
+    <div class="body">
+      <div class="tags"><span class="tag">CCB</span><span class="tag">TROPICAL</span></div>
+      <h3>Istmo Tehuantepec</h3>
+      <div class="region">JUCHITÁN · ZAPOTECA</div>
+      <p>Restauración tropical en zona afectada por la deforestación de la planicie costera. Proyecto piloto 2026.</p>
+      <div class="stats">
+        <div class="stat"><div class="v">2,800</div><div class="l">HECTÁREAS</div></div>
+        <div class="stat"><div class="v">1.49M</div><div class="l">tCO₂</div></div>
+        <div class="stat"><div class="v">2026</div><div class="l">DESDE</div></div>
+      </div>
+    </div>
+  </a>
+
+  <a href="#" class="project-card anim">
+    <div class="photo"><img src="https://images.unsplash.com/photo-1518050346340-aa2ec3bb424b?w=1200&q=80" alt="" /></div>
+    <div class="body">
+      <div class="tags"><span class="tag">GOLD</span><span class="tag">PAPALOAPAN</span></div>
+      <h3>Cañada</h3>
+      <div class="region">CUICATLÁN · CUICATECA</div>
+      <p>Bosque seco tropical y biosfera Tehuacán-Cuicatlán. Pago por servicios ambientales y captura.</p>
+      <div class="stats">
+        <div class="stat"><div class="v">1,650</div><div class="l">HECTÁREAS</div></div>
+        <div class="stat"><div class="v">420k</div><div class="l">tCO₂</div></div>
+        <div class="stat"><div class="v">2024</div><div class="l">DESDE</div></div>
+      </div>
+    </div>
+  </a>
+
+</div>
+
+<section class="map-section">
+  <div class="label">— TERRITORIO</div>
+  <h2 class="h2 anim">Ocho regiones,<br/>una <em>misma tierra</em>.</h2>
+  <div class="map-grid">
+    <div class="map-text anim">
+      <h3>Oaxaca tiene la biodiversidad más rica de México.</h3>
+      <p>Trabajamos en las ocho regiones del estado, desde el bosque mesófilo de la Sierra Norte hasta los manglares de la Costa Chica, pasando por la selva del Istmo y los matorrales de la Mixteca Alta. Cada región tiene su gente, su ecología y su forma propia de cuidar la tierra.</p>
+    </div>
+    <svg class="map-svg anim" viewBox="0 0 500 400">
+      <!-- Mapa estilizado de Oaxaca -->
+      <path d="M 50,180 Q 80,140 130,135 Q 180,120 230,140 Q 290,130 340,150 Q 400,160 440,200 Q 450,250 410,290 Q 360,320 300,310 Q 240,330 180,320 Q 120,310 80,270 Q 40,230 50,180 Z" fill="#3d5e3a" opacity="0.15" stroke="#3d5e3a" stroke-width="1.5"/>
+      <!-- Puntos de proyectos -->
+      <g>
+        <circle cx="180" cy="170" r="6" fill="#7ba05b"><animate attributeName="r" values="6;10;6" dur="2s" repeatCount="indefinite"/></circle>
+        <text x="195" y="174" font-size="11" fill="#1d2a1d" font-family="Inter">Sierra Norte</text>
+      </g>
+      <g>
+        <circle cx="110" cy="220" r="6" fill="#7ba05b"><animate attributeName="r" values="6;10;6" dur="2.4s" repeatCount="indefinite"/></circle>
+        <text x="40" y="245" font-size="11" fill="#1d2a1d" font-family="Inter">Mixteca</text>
+      </g>
+      <g>
+        <circle cx="220" cy="260" r="6" fill="#7ba05b"><animate attributeName="r" values="6;10;6" dur="2.8s" repeatCount="indefinite"/></circle>
+        <text x="232" y="265" font-size="11" fill="#1d2a1d" font-family="Inter">Valles</text>
+      </g>
+      <g>
+        <circle cx="170" cy="310" r="6" fill="#c0633a"><animate attributeName="r" values="6;10;6" dur="3s" repeatCount="indefinite"/></circle>
+        <text x="100" y="335" font-size="11" fill="#1d2a1d" font-family="Inter">Costa Chica</text>
+      </g>
+      <g>
+        <circle cx="370" cy="240" r="6" fill="#c0633a"><animate attributeName="r" values="6;10;6" dur="2.6s" repeatCount="indefinite"/></circle>
+        <text x="382" y="245" font-size="11" fill="#1d2a1d" font-family="Inter">Istmo</text>
+      </g>
+      <g>
+        <circle cx="260" cy="170" r="6" fill="#7ba05b"><animate attributeName="r" values="6;10;6" dur="2.2s" repeatCount="indefinite"/></circle>
+        <text x="275" y="175" font-size="11" fill="#1d2a1d" font-family="Inter">Cañada</text>
+      </g>
+      <g>
+        <circle cx="300" cy="285" r="6" fill="#7ba05b"><animate attributeName="r" values="6;10;6" dur="2.5s" repeatCount="indefinite"/></circle>
+        <text x="310" y="290" font-size="11" fill="#1d2a1d" font-family="Inter">Sierra Sur</text>
+      </g>
+    </svg>
+  </div>
+</section>
+
+<section class="cta-strip">
+  <h2 class="anim">¿Visitar un<br/><em>proyecto</em>?</h2>
+  <a href="d1-contacto.html" class="btn btn-primary anim">Agendar visita →</a>
+</section>
+
+<footer>
+  <div>© 2026 Carbon Oaxaca — México</div>
+  <div>hola@carbonoaxaca.mx · +52 951 000 0000</div>
+</footer>
+
+</div>
+
+<script>
+  gsap.registerPlugin(ScrollTrigger);
+  gsap.from(".page-title", { y:60, opacity:0, duration:1.2, ease:"power3.out" });
+  gsap.utils.toArray(".anim").forEach(el => {
+    gsap.from(el, { y:40, opacity:0, duration:1, ease:"power3.out", scrollTrigger: { trigger: el, start:"top 88%" } });
+  });
+  // chips toggle
+  document.querySelectorAll(".chip").forEach(c => c.addEventListener("click", e => {
+    document.querySelectorAll(".chip").forEach(x => x.classList.remove("active"));
+    e.target.classList.add("active");
+  }));
+  // hojas
+  const lc = document.getElementById("leaves");
+  const colors = ["#7ba05b", "#3d5e3a", "#c89c5a"];
+  for (let i = 0; i < 12; i++) {
+    const leaf = document.createElement("div");
+    leaf.className = "leaf-particle";
+    leaf.style.background = colors[Math.floor(Math.random()*colors.length)];
+    leaf.style.left = Math.random()*100 + "vw";
+    leaf.style.top = -50 + "px";
+    lc.appendChild(leaf);
+    gsap.to(leaf, { y: window.innerHeight + 100, x: (Math.random()-0.5)*300, rotation: 360, duration: 12 + Math.random()*10, ease: "none", repeat:-1, delay: Math.random()*12 });
+  }
+  document.getElementById('hamburger').addEventListener('click', function() {
+    document.querySelector('.nav-links').classList.toggle('open');
+    this.classList.toggle('open');
+  });
+</script>
+</body>
+</html>

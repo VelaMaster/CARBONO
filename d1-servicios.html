@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Servicios — Carbon Oaxaca</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;700&family=Inter:wght@300;400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<style>
+  :root { --bg:#f4f1ea; --ink:#1d2a1d; --moss:#3d5e3a; --leaf:#7ba05b; --cream:#ebe6d9; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { background: var(--bg); color: var(--ink); font-family: 'Inter', sans-serif; overflow-x: hidden; }
+  a { color: inherit; text-decoration: none; }
+
+  nav { position: fixed; top:0; left:0; right:0; z-index:100; display:flex; justify-content:space-between; align-items:center; padding:22px 48px; backdrop-filter: blur(10px); background: rgba(244,241,234,0.75); border-bottom: 1px solid rgba(29,42,29,0.08); }
+  .brand { font-family: 'Cormorant Garamond', serif; font-size: 24px; font-weight: 700; }
+  .brand span { color: var(--leaf); font-style: italic; }
+  .nav-links { display:flex; gap:36px; font-size:13px; letter-spacing:1px; }
+  .nav-links a { position:relative; padding-bottom:4px; transition:0.3s; }
+  .nav-links a::after { content:''; position:absolute; bottom:0; left:0; width:0; height:1px; background: var(--moss); transition: width 0.3s; }
+  .nav-links a:hover::after, .nav-links a.active::after { width:100%; }
+  .nav-links a.active { color: var(--moss); }
+  .back-link { font-size:11px; letter-spacing:2px; padding:8px 16px; border:1px solid var(--ink); border-radius:999px; transition:0.3s; }
+  .back-link:hover { background: var(--ink); color: var(--bg); }
+  .hamburger { display:none; flex-direction:column; gap:5px; cursor:pointer; background:none; border:none; padding:8px; z-index:300; }
+  .hamburger span { width:24px; height:2px; background:var(--ink); transition:0.3s; border-radius:2px; }
+  .hamburger.open span:nth-child(1) { transform:rotate(45deg) translate(5px,5px); }
+  .hamburger.open span:nth-child(2) { opacity:0; }
+  .hamburger.open span:nth-child(3) { transform:rotate(-45deg) translate(5px,-5px); }
+
+  .forest-bg { position: fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden; opacity: 0.7; }
+  .tree-bg { position:absolute; bottom:0; width:110%; left:-5%; opacity:0.1; }
+  .leaves { position: fixed; inset:0; pointer-events:none; z-index:1; overflow:hidden; }
+  .leaf-particle { position:absolute; width:12px; height:16px; background: var(--leaf); opacity:0.4; border-radius:0 100% 0 100%; transform: rotate(45deg); }
+
+  .content { position: relative; z-index: 2; }
+
+  .page-hero { padding: 180px 48px 80px; }
+  .crumb { font-size: 11px; letter-spacing: 4px; color: var(--moss); margin-bottom: 24px; }
+  .page-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(56px, 9vw, 140px); line-height: 0.95; font-weight: 500; letter-spacing: -2px; }
+  .page-title em { font-style: italic; color: var(--leaf); }
+  .page-lead { max-width: 720px; font-size: 18px; line-height: 1.7; opacity: 0.85; margin-top: 32px; }
+
+  .section { padding: 100px 48px; position: relative; z-index: 2; }
+  .h2 { font-family: 'Cormorant Garamond', serif; font-size: clamp(36px,5vw,64px); line-height: 1.05; font-weight: 500; max-width: 800px; }
+  .h2 em { font-style: italic; color: var(--leaf); }
+  .label { font-size: 11px; letter-spacing: 4px; color: var(--moss); margin-bottom: 16px; }
+
+  .service-block {
+    display: grid; grid-template-columns: 1fr 1.2fr; gap: 60px; align-items: center;
+    margin-top: 80px; padding-top: 80px; border-top: 1px solid rgba(29,42,29,0.15);
+  }
+  .service-block:first-of-type { border-top: none; padding-top: 0; }
+  .service-block.reverse { grid-template-columns: 1.2fr 1fr; direction: rtl; }
+  .service-block.reverse > * { direction: ltr; }
+  .service-block .num { font-family: 'Cormorant Garamond', serif; font-size: 28px; font-style: italic; color: var(--leaf); margin-bottom: 16px; }
+  .service-block h3 { font-family: 'Cormorant Garamond', serif; font-size: clamp(36px, 4vw, 56px); line-height: 1; margin-bottom: 24px; }
+  .service-block p { font-size: 16px; line-height: 1.7; opacity: 0.85; max-width: 520px; }
+  .service-block .features { margin-top: 32px; display: flex; flex-direction: column; gap: 14px; }
+  .service-block .features div { display: flex; gap: 12px; align-items: flex-start; font-size: 14px; opacity: 0.85; }
+  .service-block .features div::before { content: "✦"; color: var(--leaf); flex-shrink: 0; font-family:'Cormorant Garamond',serif; font-size: 18px; line-height: 1; }
+  .service-block .img { height: 560px; border-radius: 24px; overflow: hidden; }
+  .service-block .img img { width:100%; height:100%; object-fit: cover; transition: 0.8s; }
+  .service-block .img:hover img { transform: scale(1.05); }
+
+  /* Proceso */
+  .process { background: var(--cream); }
+  .process-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; margin-top: 60px; }
+  .step { padding: 32px; background: var(--bg); border-radius: 20px; position: relative; }
+  .step-num { position: absolute; top: -20px; left: 32px; width: 48px; height: 48px; background: var(--moss); color: var(--bg); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Cormorant Garamond', serif; font-size: 22px; font-style: italic; }
+  .step h4 { font-family:'Cormorant Garamond',serif; font-size: 24px; margin: 16px 0 12px; }
+  .step p { font-size: 13px; line-height: 1.6; opacity: 0.78; }
+
+  /* Pricing */
+  .pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 60px; }
+  .price { padding: 40px; border-radius: 24px; background: var(--cream); border: 1px solid rgba(29,42,29,0.08); }
+  .price.featured { background: var(--moss); color: var(--cream); transform: translateY(-10px); }
+  .price.featured .price-amount { color: var(--leaf); }
+  .price .price-name { font-family:'Cormorant Garamond',serif; font-size: 28px; }
+  .price .price-amount { font-family:'Cormorant Garamond',serif; font-size: 64px; color: var(--moss); line-height: 1; margin: 16px 0; }
+  .price .price-amount small { font-size: 14px; opacity: 0.7; font-family: 'Inter', sans-serif; }
+  .price ul { list-style: none; margin-top: 24px; }
+  .price li { padding: 10px 0; border-top: 1px solid rgba(29,42,29,0.1); font-size: 14px; }
+  .price.featured li { border-color: rgba(241,234,216,0.15); }
+
+  .cta-strip { padding: 100px 48px; text-align:center; }
+  .cta-strip h2 { font-family:'Cormorant Garamond',serif; font-size: clamp(36px,5vw,64px); line-height:1; }
+  .cta-strip h2 em { color: var(--leaf); font-style: italic; }
+  .btn { display:inline-flex; align-items:center; gap:10px; padding: 16px 32px; border-radius: 999px; font-size: 13px; letter-spacing: 2px; margin-top: 32px; transition:0.3s; }
+  .btn-primary { background: var(--moss); color: #fff; }
+  .btn-primary:hover { background: var(--ink); transform: translateY(-2px); }
+
+  footer { padding: 40px 48px; display: flex; justify-content: space-between; font-size: 12px; opacity: 0.7; border-top: 1px solid rgba(29,42,29,0.1); position: relative; z-index: 2; background: var(--bg); }
+
+  @media (max-width: 900px) {
+    nav { padding: 16px 20px; } .hamburger { display:flex; } .nav-links { display:none; } .nav-links.open { display:flex; position:fixed; inset:0; flex-direction:column; justify-content:center; align-items:center; background:var(--bg); z-index:250; gap:32px; font-size:20px; }
+    .page-hero, .section { padding: 120px 20px 60px; }
+    .service-block, .service-block.reverse { grid-template-columns: 1fr; gap: 24px; direction: ltr; }
+    .service-block .img { height: 320px; }
+    .process-grid, .pricing-grid { grid-template-columns: 1fr; }
+    .price.featured { transform: none; }
+    footer { flex-direction: column; gap: 12px; padding: 30px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="forest-bg">
+  <svg class="tree-bg" viewBox="0 0 1600 600" preserveAspectRatio="xMidYEnd slice">
+    <g fill="#3d5e3a">
+      <g transform="translate(220,600)"><path d="M0,0 L0,-220 M-50,-50 L50,-50 M-60,-110 Q0,-240 60,-110 Z M-45,-180 Q0,-260 45,-180 Z" stroke="#3d5e3a" stroke-width="7" fill="#3d5e3a"/></g>
+      <g transform="translate(620,600)"><path d="M0,0 L0,-200 M-45,-40 L45,-40 M-55,-100 Q0,-220 55,-100 Z M-40,-170 Q0,-240 40,-170 Z" stroke="#3d5e3a" stroke-width="7" fill="#3d5e3a"/></g>
+      <g transform="translate(1020,600)"><path d="M0,0 L0,-210 M-50,-50 L50,-50 M-60,-110 Q0,-230 60,-110 Z M-45,-180 Q0,-250 45,-180 Z" stroke="#3d5e3a" stroke-width="7" fill="#3d5e3a"/></g>
+      <g transform="translate(1420,600)"><path d="M0,0 L0,-220 M-50,-50 L50,-50 M-60,-110 Q0,-240 60,-110 Z M-45,-180 Q0,-260 45,-180 Z" stroke="#3d5e3a" stroke-width="7" fill="#3d5e3a"/></g>
+    </g>
+  </svg>
+</div>
+<div class="leaves" id="leaves"></div>
+
+<nav>
+  <a href="diseno1.html" class="brand">Carbon<span> Oaxaca.</span></a>
+  <div class="nav-links">
+    <a href="diseno1.html">Inicio</a>
+    <a href="d1-nosotros.html">Nosotros</a>
+    <a href="d1-servicios.html" class="active">Servicios</a>
+    <a href="d1-proyectos.html">Proyectos</a>
+    <a href="d1-contacto.html">Contacto</a>
+  </div>
+  <a href="index.html" class="back-link">← MENÚ</a>
+  <button class="hamburger" id="hamburger" aria-label="Menú">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<div class="content">
+
+<section class="page-hero">
+  <div class="crumb">INICIO / SERVICIOS</div>
+  <h1 class="page-title anim">Soluciones<br/>que <em>echan raíz</em>.</h1>
+  <p class="page-lead anim">Tres servicios principales, pensados para empresas que quieren neutralizar su huella de carbono con seriedad y trazabilidad. Cada uno combina ciencia, tecnología y trabajo comunitario.</p>
+</section>
+
+<section class="section">
+  <div class="label">— SERVICIOS</div>
+
+  <div class="service-block">
+    <div>
+      <div class="num">— i.</div>
+      <h3>Créditos<br/>de carbono</h3>
+      <p>Vendemos créditos VCS y Gold Standard generados en proyectos forestales de Oaxaca. Cada tonelada incluye coordenadas, foto, y registro público.</p>
+      <div class="features">
+        <div>Auditoría externa anual por SCS Global Services</div>
+        <div>Trazabilidad por blockchain</div>
+        <div>Retiro de créditos verificable públicamente</div>
+        <div>Precio piso 38 USD/tCO₂e</div>
+      </div>
+    </div>
+    <div class="img"><img src="https://images.unsplash.com/photo-1448375240586-882707db888b?w=1400&q=80" alt="" /></div>
+  </div>
+
+  <div class="service-block reverse">
+    <div>
+      <div class="num">— ii.</div>
+      <h3>Programas de<br/>reforestación</h3>
+      <p>Diseñamos programas a la medida para empresas que quieren plantar bosques propios con especies nativas y manejo comunitario.</p>
+      <div class="features">
+        <div>Especies nativas oaxaqueñas (pino, encino, copal)</div>
+        <div>Monitoreo satelital cada 90 días</div>
+        <div>Reportes trimestrales con drones</div>
+        <div>Tasa de sobrevivencia mínima 85%</div>
+      </div>
+    </div>
+    <div class="img"><img src="https://images.unsplash.com/photo-1502082553048-f009c37129b9?w=1400&q=80" alt="" /></div>
+  </div>
+
+  <div class="service-block">
+    <div>
+      <div class="num">— iii.</div>
+      <h3>Consultoría<br/>ESG y reportes</h3>
+      <p>Acompañamos a equipos de sostenibilidad en la integración de la captura de carbono dentro de sus reportes corporativos y estrategia ESG.</p>
+      <div class="features">
+        <div>Reportes alineados a GRI, SASB y TCFD</div>
+        <div>Diseño de estrategia net-zero a 2030/2040</div>
+        <div>Capacitación interna de equipos ESG</div>
+        <div>Auditoría interna de huella de carbono</div>
+      </div>
+    </div>
+    <div class="img"><img src="https://images.unsplash.com/photo-1574263867128-a3d5c1b1deca?w=1400&q=80" alt="" /></div>
+  </div>
+</section>
+
+<section class="section process">
+  <div class="label">— CÓMO TRABAJAMOS</div>
+  <h2 class="h2 anim">Un proceso<br/><em>claro</em> y compartido.</h2>
+  <div class="process-grid">
+    <div class="step anim"><div class="step-num">i</div><h4>Diagnóstico</h4><p>Medimos tu huella actual y definimos el objetivo de neutralización.</p></div>
+    <div class="step anim"><div class="step-num">ii</div><h4>Diseño</h4><p>Proponemos un portafolio de créditos y/o reforestación a la medida.</p></div>
+    <div class="step anim"><div class="step-num">iii</div><h4>Ejecución</h4><p>Plantamos, conservamos o transferimos créditos con todas las certificaciones.</p></div>
+    <div class="step anim"><div class="step-num">iv</div><h4>Reporte</h4><p>Recibes informes trimestrales con datos satelitales y de campo.</p></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="label">— PLANES</div>
+  <h2 class="h2 anim">Tres maneras<br/>de <em>empezar</em>.</h2>
+  <div class="pricing-grid">
+    <div class="price anim">
+      <div class="price-name">Compensa</div>
+      <div class="price-amount">$38<small> / tCO₂e</small></div>
+      <ul>
+        <li>Mínimo 500 toneladas</li>
+        <li>Créditos VCS verificados</li>
+        <li>Certificado digital</li>
+        <li>Reporte anual</li>
+      </ul>
+    </div>
+    <div class="price featured anim">
+      <div class="price-name">Reforesta</div>
+      <div class="price-amount">$45<small> / tCO₂e</small></div>
+      <ul>
+        <li>Proyecto dedicado</li>
+        <li>Hectáreas con nombre de tu empresa</li>
+        <li>Reportes trimestrales con drones</li>
+        <li>Visita anual al sitio</li>
+        <li>Branding co-creado</li>
+      </ul>
+    </div>
+    <div class="price anim">
+      <div class="price-name">Integra</div>
+      <div class="price-amount">A medida</div>
+      <ul>
+        <li>Consultoría ESG completa</li>
+        <li>Estrategia net-zero</li>
+        <li>Reportes regulatorios</li>
+        <li>Equipo dedicado</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="cta-strip">
+  <h2 class="anim">¿Empezamos<br/>una <em>conversación</em>?</h2>
+  <a href="d1-contacto.html" class="btn btn-primary anim">Hablar con un asesor →</a>
+</section>
+
+<footer>
+  <div>© 2026 Carbon Oaxaca — México</div>
+  <div>hola@carbonoaxaca.mx · +52 951 000 0000</div>
+</footer>
+
+</div>
+
+<script>
+  gsap.registerPlugin(ScrollTrigger);
+  gsap.from(".page-title", { y:60, opacity:0, duration:1.2, ease:"power3.out" });
+  gsap.utils.toArray(".anim").forEach(el => {
+    gsap.from(el, { y:40, opacity:0, duration:1, ease:"power3.out", scrollTrigger: { trigger: el, start:"top 88%" } });
+  });
+  const lc = document.getElementById("leaves");
+  const colors = ["#7ba05b", "#3d5e3a", "#c89c5a"];
+  for (let i = 0; i < 12; i++) {
+    const leaf = document.createElement("div");
+    leaf.className = "leaf-particle";
+    leaf.style.background = colors[Math.floor(Math.random()*colors.length)];
+    leaf.style.left = Math.random()*100 + "vw";
+    leaf.style.top = -50 + "px";
+    lc.appendChild(leaf);
+    gsap.to(leaf, { y: window.innerHeight + 100, x: (Math.random()-0.5)*300, rotation: 360, duration: 12 + Math.random()*10, ease: "none", repeat:-1, delay: Math.random()*12 });
+  }
+  document.getElementById('hamburger').addEventListener('click', function() {
+    document.querySelector('.nav-links').classList.toggle('open');
+    this.classList.toggle('open');
+  });
+</script>
+</body>
+</html>

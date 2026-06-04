@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Carbon Oaxaca — Selecciona un diseño</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700;900&family=Playfair+Display:wght@400;700;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; font-family: 'Inter', sans-serif; background: #0b0b0b; color: #fff; overflow: hidden; }
+  header {
+    position: fixed; top: 0; left: 0; right: 0; padding: 22px 40px;
+    display: flex; justify-content: space-between; align-items: center;
+    z-index: 50; mix-blend-mode: difference;
+  }
+  .logo { font-weight: 900; letter-spacing: 3px; font-size: 14px; }
+  .meta { font-size: 12px; opacity: 0.7; letter-spacing: 2px; }
+
+  .grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 0; height: 100vh;
+  }
+  .card {
+    position: relative; overflow: hidden; cursor: pointer;
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 50px; transition: flex 0.6s ease;
+    border-right: 1px solid rgba(255,255,255,0.08);
+    text-decoration: none; color: #fff;
+  }
+  .card:last-child { border-right: none; }
+  .card .bg {
+    position: absolute; inset: 0; background-size: cover; background-position: center;
+    transform: scale(1.05); transition: transform 1.5s ease, filter 0.6s ease;
+    filter: grayscale(0.5) brightness(0.5);
+  }
+  .card:hover .bg { transform: scale(1.18); filter: grayscale(0) brightness(0.75); }
+  .card .overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, transparent 30%, rgba(0,0,0,0.92) 100%);
+  }
+  .card .num {
+    position: relative; font-size: 11px; letter-spacing: 4px; opacity: 0.7;
+    margin-bottom: 14px;
+  }
+  .card .title {
+    position: relative; font-family: 'Playfair Display', serif;
+    font-size: 52px; font-weight: 700; line-height: 1.02; margin-bottom: 14px;
+    letter-spacing: -1px;
+  }
+  .card .desc { position: relative; font-size: 14px; opacity: 0.78; max-width: 340px; line-height: 1.55; }
+  .card .cta {
+    position: relative; margin-top: 28px; display: inline-flex; align-items: center; gap: 8px;
+    font-size: 12px; letter-spacing: 2.5px; text-transform: uppercase; font-weight: 700;
+    padding-bottom: 6px; border-bottom: 1px solid rgba(255,255,255,0.6); width: fit-content;
+  }
+  .card .cta span { transition: transform 0.4s ease; display: inline-block; }
+  .card:hover .cta span { transform: translateX(8px); }
+  .card-1 .bg { background-image: url('https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=1600&q=80'); }
+  .card-2 .bg { background-image: url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=1600&q=80'); }
+
+  @media (max-width: 900px) {
+    html, body { overflow: auto; }
+    .grid { grid-template-columns: 1fr; height: auto; }
+    .card { min-height: 50vh; border-right: none; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    header { padding: 16px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<section class="grid">
+  <a href="diseno1.html" class="card card-1">
+    <div class="bg"></div>
+    <div class="overlay"></div>
+    <div class="num">01 / Tonos verdes</div>
+    <div class="title">Diseño<br/>1</div>
+  </a>
+
+  <a href="diseno3.html" class="card card-2">
+    <div class="bg"></div>
+    <div class="overlay"></div>
+    <div class="num">02 / Tono neutro</div>
+    <div class="title">Diseño<br/>2</div>
+  </a>
+</section>
+
+<script>
+  gsap.from(".card", { y: 80, opacity: 0, duration: 1.1, stagger: 0.15, ease: "power3.out" });
+  gsap.from("header", { y: -30, opacity: 0, duration: 0.8, delay: 0.6 });
+</script>
+</body>
+</html>

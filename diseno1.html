@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Carbon Oaxaca — Bosque Orgánico</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;700&family=Inter:wght@300;400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<style>
+  :root {
+    --bg: #f4f1ea;
+    --ink: #1d2a1d;
+    --moss: #3d5e3a;
+    --leaf: #7ba05b;
+    --cream: #ebe6d9;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { background: var(--bg); color: var(--ink); font-family: 'Inter', sans-serif; overflow-x: hidden; }
+  a { color: inherit; text-decoration: none; }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 22px 48px; backdrop-filter: blur(10px);
+    background: rgba(244, 241, 234, 0.75);
+    border-bottom: 1px solid rgba(29, 42, 29, 0.08);
+  }
+  .brand { font-family: 'Cormorant Garamond', serif; font-size: 24px; font-weight: 700; letter-spacing: 0.5px; }
+  .brand span { color: var(--leaf); font-style: italic; }
+  .nav-links { display: flex; gap: 36px; font-size: 13px; letter-spacing: 1px; }
+  .nav-links a { position: relative; padding-bottom: 4px; transition: 0.3s; }
+  .nav-links a::after {
+    content: ''; position: absolute; bottom: 0; left: 0; width: 0; height: 1px;
+    background: var(--moss); transition: width 0.3s ease;
+  }
+  .nav-links a:hover::after, .nav-links a.active::after { width: 100%; }
+  .nav-links a.active { color: var(--moss); }
+  .back-link {
+    font-size: 11px; letter-spacing: 2px; padding: 8px 16px;
+    border: 1px solid var(--ink); border-radius: 999px; transition: 0.3s;
+  }
+  .back-link:hover { background: var(--ink); color: var(--bg); }
+  .hamburger { display:none; flex-direction:column; gap:5px; cursor:pointer; background:none; border:none; padding:8px; z-index:300; }
+  .hamburger span { width:24px; height:2px; background:var(--ink); transition:0.3s; border-radius:2px; }
+  .hamburger.open span:nth-child(1) { transform:rotate(45deg) translate(5px,5px); }
+  .hamburger.open span:nth-child(2) { opacity:0; }
+  .hamburger.open span:nth-child(3) { transform:rotate(-45deg) translate(5px,-5px); }
+
+  /* === FONDO DE ÁRBOLES ANIMADO === */
+  .forest-bg {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden;
+  }
+  .forest-bg svg { position: absolute; bottom: 0; width: 100%; height: 100%; }
+  .tree-layer { position: absolute; bottom: 0; width: 110%; left: -5%; }
+  .tree-layer-1 { opacity: 0.06; transform-origin: bottom center; }
+  .tree-layer-2 { opacity: 0.10; transform-origin: bottom center; }
+  .tree-layer-3 { opacity: 0.14; transform-origin: bottom center; }
+
+  /* Hojas flotantes */
+  .leaves { position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
+  .leaf-particle {
+    position: absolute; width: 14px; height: 18px;
+    background: var(--leaf); opacity: 0.4;
+    border-radius: 0 100% 0 100%;
+    transform: rotate(45deg);
+  }
+
+  /* HERO */
+  .content { position: relative; z-index: 2; }
+  .hero {
+    min-height: 100vh; display: grid; grid-template-columns: 1.1fr 1fr;
+    padding: 140px 48px 80px; gap: 60px; align-items: center;
+  }
+  .hero h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(48px, 7vw, 110px);
+    line-height: 0.95; font-weight: 500; letter-spacing: -1px;
+  }
+  .hero h1 em { font-style: italic; color: var(--leaf); }
+  .hero .sub { margin-top: 32px; max-width: 480px; line-height: 1.7; font-size: 16px; opacity: 0.8; }
+  .hero .tag { font-size: 11px; letter-spacing: 4px; opacity: 0.6; margin-bottom: 24px; display: inline-flex; align-items: center; gap: 10px; }
+  .hero .tag::before { content: ''; width: 8px; height: 8px; background: var(--leaf); border-radius: 50%; animation: pulse-dot 2s infinite; }
+  @keyframes pulse-dot { 0%,100% { transform: scale(1); opacity: 1;} 50% { transform: scale(1.4); opacity: 0.5;} }
+  .hero .cta-row { margin-top: 40px; display: flex; gap: 16px; flex-wrap: wrap; }
+  .btn {
+    padding: 16px 32px; border-radius: 999px; font-size: 13px;
+    letter-spacing: 2px; transition: 0.3s; display: inline-flex; align-items: center; gap: 10px;
+  }
+  .btn-primary { background: var(--moss); color: #fff; }
+  .btn-primary:hover { background: var(--ink); transform: translateY(-2px); }
+  .btn-ghost { border: 1px solid var(--ink); }
+  .btn-ghost:hover { background: var(--ink); color: var(--bg); }
+  .hero-img {
+    position: relative; height: 80vh; border-radius: 24px; overflow: hidden;
+    box-shadow: 0 30px 80px rgba(29, 42, 29, 0.2);
+  }
+  .hero-img img { width: 100%; height: 100%; object-fit: cover; }
+  .hero-img .badge {
+    position: absolute; bottom: 24px; left: 24px; right: 24px;
+    background: rgba(244, 241, 234, 0.95); padding: 20px;
+    border-radius: 16px; display: flex; justify-content: space-between; align-items: center;
+  }
+  .badge .big { font-family: 'Cormorant Garamond', serif; font-size: 38px; font-weight: 700; color: var(--moss); }
+  .badge .small { font-size: 11px; letter-spacing: 2px; opacity: 0.7; }
+
+  /* MARQUEE */
+  .marquee {
+    overflow: hidden; padding: 24px 0; background: var(--ink); color: var(--cream);
+    border-top: 1px solid rgba(255,255,255,0.1); border-bottom: 1px solid rgba(255,255,255,0.1);
+    position: relative; z-index: 3;
+  }
+  .marquee-track {
+    display: flex; gap: 60px; white-space: nowrap; will-change: transform;
+    font-family: 'Cormorant Garamond', serif; font-size: 28px; font-style: italic;
+  }
+  .marquee-track span::after { content: " ✦ "; color: var(--leaf); padding: 0 10px; }
+
+  /* SECCION DOS COLUMNAS */
+  .section { padding: 120px 48px; position: relative; z-index: 2; }
+  .label { font-size: 11px; letter-spacing: 4px; color: var(--moss); margin-bottom: 16px; }
+  .h2 { font-family: 'Cormorant Garamond', serif; font-size: clamp(36px, 5vw, 64px); line-height: 1.05; font-weight: 500; max-width: 800px; }
+  .h2 em { font-style: italic; color: var(--leaf); }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; margin-top: 80px; align-items: center; }
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+  .stat { border-top: 1px solid rgba(29,42,29,0.2); padding-top: 20px; }
+  .stat .num { font-family: 'Cormorant Garamond', serif; font-size: 56px; font-weight: 500; color: var(--moss); }
+  .stat .desc { font-size: 13px; opacity: 0.7; margin-top: 4px; }
+  .col-img { border-radius: 24px; overflow: hidden; height: 540px; }
+  .col-img img { width: 100%; height: 100%; object-fit: cover; }
+
+  /* SERVICIOS */
+  .services { background: var(--cream); position: relative; z-index: 2; }
+  .service-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 60px; }
+  .service {
+    background: var(--bg); padding: 40px 32px; border-radius: 20px;
+    transition: 0.4s; border: 1px solid rgba(29,42,29,0.06);
+  }
+  .service:hover { transform: translateY(-8px); box-shadow: 0 20px 50px rgba(29,42,29,0.12); }
+  .service .icon {
+    width: 56px; height: 56px; border-radius: 50%; background: var(--leaf); color: var(--bg);
+    display: flex; align-items: center; justify-content: center; font-size: 24px; margin-bottom: 24px;
+    font-family: 'Cormorant Garamond', serif;
+  }
+  .service h3 { font-family: 'Cormorant Garamond', serif; font-size: 26px; margin-bottom: 12px; }
+  .service p { font-size: 14px; line-height: 1.6; opacity: 0.75; }
+
+  /* PROYECTOS */
+  .projects { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; margin-top: 60px; }
+  .project { position: relative; height: 480px; border-radius: 24px; overflow: hidden; }
+  .project img { width: 100%; height: 100%; object-fit: cover; transition: transform 1s ease; }
+  .project:hover img { transform: scale(1.08); }
+  .project .info {
+    position: absolute; bottom: 24px; left: 24px; right: 24px; color: #fff;
+    z-index: 2;
+  }
+  .project::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(180deg, transparent 50%, rgba(0,0,0,0.7));
+  }
+  .project .info h4 { font-family: 'Cormorant Garamond', serif; font-size: 28px; }
+  .project .info p { font-size: 13px; opacity: 0.85; margin-top: 4px; }
+
+  /* CTA */
+  .cta-final {
+    margin: 0 48px 80px; background: var(--moss); color: var(--cream);
+    border-radius: 32px; padding: 100px 60px; text-align: center;
+    position: relative; z-index: 2; overflow: hidden;
+  }
+  .cta-final::before, .cta-final::after {
+    content: ''; position: absolute; border-radius: 50%;
+    background: radial-gradient(circle, var(--leaf), transparent 70%);
+    opacity: 0.3;
+  }
+  .cta-final::before { width: 400px; height: 400px; top: -150px; left: -150px; }
+  .cta-final::after { width: 500px; height: 500px; bottom: -200px; right: -200px; }
+  .cta-final h2 { font-family: 'Cormorant Garamond', serif; font-size: clamp(38px, 6vw, 80px); font-weight: 500; line-height: 1; position: relative; z-index: 2; }
+  .cta-final h2 em { font-style: italic; color: var(--leaf); }
+  .cta-final p { max-width: 520px; margin: 24px auto 36px; opacity: 0.8; line-height: 1.6; position: relative; z-index: 2; }
+  .cta-final .btn { position: relative; z-index: 2; }
+
+  footer {
+    padding: 40px 48px; display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px; letter-spacing: 1px; opacity: 0.7;
+    border-top: 1px solid rgba(29,42,29,0.1); position: relative; z-index: 2; background: var(--bg);
+  }
+
+  @media (max-width: 900px) {
+    nav { padding: 16px 20px; }
+    .hamburger { display:flex; }
+    .nav-links { display:none; }
+    .nav-links.open { display:flex; position:fixed; inset:0; flex-direction:column; justify-content:center; align-items:center; background:var(--bg); z-index:250; gap:32px; font-size:20px; }
+    .hero { grid-template-columns: 1fr; padding: 120px 20px 60px; }
+    .hero-img { height: 60vh; }
+    .section { padding: 80px 20px; }
+    .two-col, .service-grid, .projects { grid-template-columns: 1fr; gap: 24px; }
+    .col-img { height: 360px; }
+    .cta-final { margin: 0 20px 60px; padding: 60px 24px; }
+    footer { flex-direction: column; gap: 12px; padding: 30px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- FONDO ANIMADO DE BOSQUE -->
+<div class="forest-bg">
+  <svg class="tree-layer tree-layer-1" viewBox="0 0 1600 600" preserveAspectRatio="xMidYEnd slice">
+    <g fill="#1d2a1d">
+      <!-- Línea de árboles lejana -->
+      <path d="M0,600 L0,420 Q40,360 80,400 Q120,340 160,390 Q200,330 240,380 Q280,360 320,400 Q360,350 400,395 Q440,330 480,385 Q520,360 560,395 Q600,340 640,390 Q680,350 720,395 Q760,330 800,385 Q840,360 880,395 Q920,340 960,390 Q1000,360 1040,395 Q1080,340 1120,390 Q1160,350 1200,395 Q1240,330 1280,385 Q1320,360 1360,395 Q1400,340 1440,390 Q1480,360 1520,395 Q1560,340 1600,395 L1600,600 Z"/>
+    </g>
+  </svg>
+  <svg class="tree-layer tree-layer-2" viewBox="0 0 1600 600" preserveAspectRatio="xMidYEnd slice">
+    <g fill="#3d5e3a">
+      <!-- Árboles medianos -->
+      <g transform="translate(60,600)"><path d="M0,0 L0,-180 M-40,-30 L40,-30 M-50,-90 Q0,-200 50,-90 Z M-35,-150 Q0,-220 35,-150 Z" stroke="#3d5e3a" stroke-width="6" fill="#3d5e3a"/></g>
+      <g transform="translate(220,600)"><path d="M0,0 L0,-220 M-50,-50 L50,-50 M-60,-110 Q0,-240 60,-110 Z M-45,-180 Q0,-260 45,-180 Z" stroke="#3d5e3a" stroke-width="7" fill="#3d5e3a"/></g>
+      <g transform="translate(420,600)"><path d="M0,0 L0,-160 M-35,-30 L35,-30 M-45,-80 Q0,-180 45,-80 Z" stroke="#3d5e3a" stroke-width="6" fill="#3d5e3a"/></g>
+      <g transform="translate(620,600)"><path d="M0,0 L0,-200 M-45,-40 L45,-40 M-55,-100 Q0,-220 55,-100 Z M-40,-170 Q0,-240 40,-170 Z" stroke="#3d5e3a" stroke-width="7" fill="#3d5e3a"/></g>
+      <g transform="translate(820,600)"><path d="M0,0 L0,-170 M-40,-30 L40,-30 M-50,-90 Q0,-190 50,-90 Z" stroke="#3d5e3a" stroke-width="6" fill="#3d5e3a"/></g>
+      <g transform="translate(1020,600)"><path d="M0,0 L0,-210 M-50,-50 L50,-50 M-60,-110 Q0,-230 60,-110 Z M-45,-180 Q0,-250 45,-180 Z" stroke="#3d5e3a" stroke-width="7" fill="#3d5e3a"/></g>
+      <g transform="translate(1220,600)"><path d="M0,0 L0,-180 M-40,-30 L40,-30 M-50,-90 Q0,-200 50,-90 Z" stroke="#3d5e3a" stroke-width="6" fill="#3d5e3a"/></g>
+      <g transform="translate(1420,600)"><path d="M0,0 L0,-220 M-50,-50 L50,-50 M-60,-110 Q0,-240 60,-110 Z M-45,-180 Q0,-260 45,-180 Z" stroke="#3d5e3a" stroke-width="7" fill="#3d5e3a"/></g>
+    </g>
+  </svg>
+  <svg class="tree-layer tree-layer-3" viewBox="0 0 1600 600" preserveAspectRatio="xMidYEnd slice">
+    <g fill="#7ba05b">
+      <!-- Árboles cercanos -->
+      <g transform="translate(140,600)"><path d="M-8,0 L-8,-100 L8,-100 L8,0 Z M-55,-100 Q0,-260 55,-100 Z M-40,-200 Q0,-300 40,-200 Z" fill="#7ba05b"/></g>
+      <g transform="translate(540,600)"><path d="M-10,0 L-10,-120 L10,-120 L10,0 Z M-65,-120 Q0,-300 65,-120 Z M-50,-220 Q0,-330 50,-220 Z" fill="#7ba05b"/></g>
+      <g transform="translate(940,600)"><path d="M-8,0 L-8,-110 L8,-110 L8,0 Z M-55,-110 Q0,-280 55,-110 Z M-40,-210 Q0,-320 40,-210 Z" fill="#7ba05b"/></g>
+      <g transform="translate(1340,600)"><path d="M-10,0 L-10,-130 L10,-130 L10,0 Z M-65,-130 Q0,-310 65,-130 Z M-50,-230 Q0,-340 50,-230 Z" fill="#7ba05b"/></g>
+    </g>
+  </svg>
+</div>
+
+<!-- HOJAS FLOTANTES (generadas por JS) -->
+<div class="leaves" id="leaves"></div>
+
+<nav>
+  <a href="diseno1.html" class="brand">Carbon<span> Oaxaca.</span></a>
+  <div class="nav-links">
+    <a href="diseno1.html" class="active">Inicio</a>
+    <a href="d1-nosotros.html">Nosotros</a>
+    <a href="d1-servicios.html">Servicios</a>
+    <a href="d1-proyectos.html">Proyectos</a>
+    <a href="d1-contacto.html">Contacto</a>
+  </div>
+  <a href="index.html" class="back-link">← MENÚ</a>
+  <button class="hamburger" id="hamburger" aria-label="Menú">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<div class="content">
+
+<section class="hero">
+  <div>
+    <div class="tag">CAPTURA DE CARBONO · OAXACA · MÉXICO</div>
+    <h1 class="hero-heading">Restauramos<br/>la <em>tierra</em><br/>que nos da<br/>el aire.</h1>
+    <p class="sub hero-sub">Carbon Oaxaca es una empresa mexicana dedicada a capturar carbono mediante la reforestación de bosques nativos en la Sierra Madre del Sur. Trabajamos con comunidades locales para crear créditos de carbono certificados.</p>
+    <div class="cta-row hero-cta">
+      <a href="d1-proyectos.html" class="btn btn-primary">Conoce nuestros proyectos →</a>
+      <a href="d1-nosotros.html" class="btn btn-ghost">Quiénes somos</a>
+    </div>
+  </div>
+  <div class="hero-img">
+    <img src="https://images.unsplash.com/photo-1448375240586-882707db888b?w=1400&q=80" alt="Bosque" />
+    <div class="badge">
+      <div>
+        <div class="big">+2.8M</div>
+        <div class="small">TONELADAS CO₂</div>
+      </div>
+      <div style="text-align:right;">
+        <div class="big">12</div>
+        <div class="small">COMUNIDADES</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="marquee">
+  <div class="marquee-track" id="marquee-track">
+    <span>Sierra Norte</span><span>Mixteca</span><span>Valles Centrales</span><span>Sierra Sur</span><span>Istmo</span><span>Papaloapan</span><span>Cañada</span><span>Costa</span>
+    <span>Sierra Norte</span><span>Mixteca</span><span>Valles Centrales</span><span>Sierra Sur</span><span>Istmo</span><span>Papaloapan</span><span>Cañada</span><span>Costa</span>
+  </div>
+</div>
+
+<section class="section">
+  <div class="label">QUIÉNES SOMOS</div>
+  <h2 class="h2 anim">Un puente entre<br/>la <em>ciencia climática</em> y<br/>la sabiduría comunitaria.</h2>
+  <div class="two-col">
+    <div class="col-img anim">
+      <img src="https://images.unsplash.com/photo-1574263867128-a3d5c1b1deca?w=1200&q=80" alt="Comunidad" />
+    </div>
+    <div class="stat-grid">
+      <div class="stat anim">
+        <div class="num" data-count="14500">0</div>
+        <div class="desc">HECTÁREAS BAJO MANEJO</div>
+      </div>
+      <div class="stat anim">
+        <div class="num" data-count="98">0</div>
+        <div class="desc">% CERTIFICACIÓN VCS</div>
+      </div>
+      <div class="stat anim">
+        <div class="num" data-count="2300">0</div>
+        <div class="desc">FAMILIAS BENEFICIADAS</div>
+      </div>
+      <div class="stat anim">
+        <div class="num" data-count="7">0</div>
+        <div class="desc">AÑOS DE OPERACIÓN</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section services">
+  <div class="label">SERVICIOS</div>
+  <h2 class="h2 anim">Soluciones <em>naturales</em><br/>para empresas conscientes.</h2>
+  <div class="service-grid">
+    <a href="d1-servicios.html" class="service anim">
+      <div class="icon">✦</div>
+      <h3>Créditos de Carbono</h3>
+      <p>Generamos créditos verificados bajo estándares VCS y Gold Standard, listos para neutralizar tu huella corporativa.</p>
+    </a>
+    <a href="d1-servicios.html" class="service anim">
+      <div class="icon">❋</div>
+      <h3>Reforestación</h3>
+      <p>Plantación de especies nativas oaxaqueñas con monitoreo satelital y reportes trimestrales de crecimiento.</p>
+    </a>
+    <a href="d1-servicios.html" class="service anim">
+      <div class="icon">✿</div>
+      <h3>Consultoría ESG</h3>
+      <p>Asesoría estratégica para integrar la captura de carbono dentro de los reportes de sostenibilidad empresarial.</p>
+    </a>
+  </div>
+</section>
+
+<section class="section">
+  <div class="label">PROYECTOS</div>
+  <h2 class="h2 anim">Donde la tierra<br/><em>vuelve a respirar.</em></h2>
+  <div class="projects">
+    <a href="d1-proyectos.html" class="project anim">
+      <img src="https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=1400&q=80" alt="Sierra Norte" />
+      <div class="info">
+        <h4>Sierra Norte</h4>
+        <p>3,200 ha · Pino-encino · Comunidad Ixtlán</p>
+      </div>
+    </a>
+    <a href="d1-proyectos.html" class="project anim">
+      <img src="https://images.unsplash.com/photo-1502082553048-f009c37129b9?w=1400&q=80" alt="Mixteca" />
+      <div class="info">
+        <h4>Mixteca Alta</h4>
+        <p>1,850 ha · Reforestación zapoteca</p>
+      </div>
+    </a>
+    <a href="d1-proyectos.html" class="project anim">
+      <img src="https://images.unsplash.com/photo-1426604966848-d7adac402bff?w=1400&q=80" alt="Sierra Sur" />
+      <div class="info">
+        <h4>Sierra Sur</h4>
+        <p>2,400 ha · Cuenca del Río Atoyac</p>
+      </div>
+    </a>
+    <a href="d1-proyectos.html" class="project anim">
+      <img src="https://images.unsplash.com/photo-1418065460487-3e41a6c84dc5?w=1400&q=80" alt="Costa" />
+      <div class="info">
+        <h4>Costa Chica</h4>
+        <p>1,100 ha · Manglar y dunas costeras</p>
+      </div>
+    </a>
+  </div>
+</section>
+
+<div class="cta-final">
+  <h2 class="anim">Hagamos crecer<br/>algo <em>duradero</em>.</h2>
+  <p class="anim">Empieza tu viaje hacia la neutralidad de carbono con un equipo que entiende la tierra y la gente.</p>
+  <a href="d1-contacto.html" class="btn btn-ghost anim" style="color: var(--cream); border-color: var(--cream);">Agendar una llamada →</a>
+</div>
+
+<footer>
+  <div>© 2026 Carbon Oaxaca — México</div>
+  <div>hola@carbonoaxaca.mx · +52 951 000 0000</div>
+</footer>
+
+</div>
+
+<script>
+  gsap.registerPlugin(ScrollTrigger);
+
+  gsap.from(".hero-heading", { y: 60, opacity: 0, duration: 1.2, ease: "power3.out" });
+  gsap.from(".hero-sub", { y: 30, opacity: 0, duration: 1, delay: 0.4, ease: "power3.out" });
+  gsap.from(".hero-cta", { y: 30, opacity: 0, duration: 1, delay: 0.7, ease: "power3.out" });
+  gsap.from(".hero-img", { scale: 0.9, opacity: 0, duration: 1.4, ease: "power3.out" });
+  gsap.from(".badge", { y: 30, opacity: 0, duration: 1, delay: 0.8 });
+
+  // Marquee
+  gsap.to("#marquee-track", { xPercent: -50, duration: 30, ease: "none", repeat: -1 });
+
+  // Animaciones de scroll
+  gsap.utils.toArray(".anim").forEach(el => {
+    gsap.from(el, {
+      y: 40, opacity: 0, duration: 1, ease: "power3.out",
+      scrollTrigger: { trigger: el, start: "top 85%" }
+    });
+  });
+
+  // === ÁRBOLES: parallax + sway con el viento ===
+  gsap.to(".tree-layer-1", { y: -10, scrollTrigger: { trigger: "body", start: "top top", end: "bottom top", scrub: 1 } });
+  gsap.to(".tree-layer-2", { y: -40, scrollTrigger: { trigger: "body", start: "top top", end: "bottom top", scrub: 1 } });
+  gsap.to(".tree-layer-3", { y: -80, scrollTrigger: { trigger: "body", start: "top top", end: "bottom top", scrub: 1 } });
+
+  // Viento (oscilación suave)
+  gsap.to(".tree-layer-2", { rotation: 0.4, transformOrigin: "50% 100%", duration: 4, ease: "sine.inOut", yoyo: true, repeat: -1 });
+  gsap.to(".tree-layer-3", { rotation: -0.6, transformOrigin: "50% 100%", duration: 5, ease: "sine.inOut", yoyo: true, repeat: -1 });
+
+  // === HOJAS FLOTANTES ===
+  const leavesContainer = document.getElementById("leaves");
+  const colors = ["#7ba05b", "#3d5e3a", "#c89c5a", "#9bbf6e"];
+  for (let i = 0; i < 18; i++) {
+    const leaf = document.createElement("div");
+    leaf.className = "leaf-particle";
+    leaf.style.background = colors[Math.floor(Math.random() * colors.length)];
+    leaf.style.left = Math.random() * 100 + "vw";
+    leaf.style.top = -50 + "px";
+    leaf.style.opacity = 0.25 + Math.random() * 0.4;
+    leaf.style.width = (10 + Math.random() * 12) + "px";
+    leaf.style.height = (12 + Math.random() * 14) + "px";
+    leavesContainer.appendChild(leaf);
+
+    gsap.to(leaf, {
+      y: window.innerHeight + 100,
+      x: (Math.random() - 0.5) * 300,
+      rotation: 360 + Math.random() * 360,
+      duration: 12 + Math.random() * 10,
+      ease: "none",
+      repeat: -1,
+      delay: Math.random() * 12,
+      modifiers: { y: gsap.utils.unitize(v => parseFloat(v) % (window.innerHeight + 100)) }
+    });
+  }
+
+  // === HAMBURGUESA MÓVIL ===
+  document.getElementById('hamburger').addEventListener('click', function() {
+    document.querySelector('.nav-links').classList.toggle('open');
+    this.classList.toggle('open');
+  });
+
+  // === CONTADORES ===
+  gsap.utils.toArray("[data-count]").forEach(el => {
+    const target = +el.dataset.count;
+    ScrollTrigger.create({
+      trigger: el, start: "top 85%",
+      onEnter: () => {
+        const obj = { v: 0 };
+        gsap.to(obj, {
+          v: target, duration: 2, ease: "power1.out",
+          onUpdate: () => el.textContent = Math.round(obj.v).toLocaleString()
+        });
+      }
+    });
+  });
+</script>
+</body>
+</html>

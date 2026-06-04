@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Manifiesto — Carbon Oaxaca</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<style>
+  :root { --paper:#f1ead8; --ink:#2a1810; --terra:#c0633a; --ochre:#d9a64a; --moss:#6b7a3a; --rule:rgba(42,24,16,0.2); }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { background: var(--paper); color: var(--ink); font-family: 'Inter', sans-serif; overflow-x: hidden; }
+  a { color: inherit; text-decoration: none; }
+
+  .paper-tex { position: fixed; inset:0; z-index:0; pointer-events:none; opacity:0.5; background-image: radial-gradient(circle at 20% 30%, rgba(192,99,58,0.08) 0%, transparent 30%), radial-gradient(circle at 80% 70%, rgba(217,166,74,0.08) 0%, transparent 35%); }
+  .ink-blobs { position: fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
+  .blob { position:absolute; opacity:0.06; mix-blend-mode:multiply; }
+  .blob-1 { top:8%; left:-10%; width:600px; }
+  .blob-2 { top:50%; right:-8%; width:500px; }
+  .blob-3 { bottom:5%; left:20%; width:700px; }
+
+  nav { position: sticky; top:0; z-index:100; display:grid; grid-template-columns: 1fr auto 1fr; align-items:center; padding: 18px 40px; background: var(--paper); border-bottom: 1.5px solid var(--ink); }
+  .nav-left, .nav-right { display: flex; align-items: center; gap: 28px; font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; }
+  .nav-right { justify-content: flex-end; }
+  .nav-center { font-family: 'DM Serif Display', serif; font-size: 28px; font-style: italic; }
+  .nav-left a:hover, .nav-right a:hover, .nav-left a.active, .nav-right a.active { color: var(--terra); }
+  .back-link { border: 1px solid var(--ink); padding: 7px 14px; font-size: 11px; transition: 0.3s; }
+  .back-link:hover { background: var(--ink); color: var(--paper); }
+  .hamburger { display:none; flex-direction:column; gap:5px; cursor:pointer; background:none; border:none; padding:4px; z-index:300; }
+  .hamburger span { width:22px; height:2px; background:var(--ink); transition:0.3s; border-radius:2px; }
+  .hamburger.open span:nth-child(1) { transform:rotate(45deg) translate(5px,5px); }
+  .hamburger.open span:nth-child(2) { opacity:0; }
+  .hamburger.open span:nth-child(3) { transform:rotate(-45deg) translate(5px,-5px); }
+  .mobile-nav { display:none; }
+
+  .masthead { border-bottom: 1.5px solid var(--ink); padding: 14px 40px; display: flex; justify-content: space-between; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; position: relative; z-index: 5; background: var(--paper); }
+
+  .content { position: relative; z-index: 2; }
+
+  /* Page hero estilo editorial */
+  .page-hero { padding: 80px 40px 60px; display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: end; border-bottom: 1.5px solid var(--ink); }
+  .crumb { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--terra); margin-bottom: 16px; }
+  .crumb::before { content: "— "; }
+  .page-title { font-family: 'DM Serif Display', serif; font-size: clamp(60px,10vw,170px); line-height: 0.88; letter-spacing: -3px; }
+  .page-title em { font-style: italic; color: var(--terra); }
+  .page-title .ochre { font-style: italic; color: var(--ochre); }
+  .page-lead { font-size: 17px; line-height: 1.7; opacity: 0.85; max-width: 480px; }
+  .page-lead::first-letter { font-family:'DM Serif Display',serif; font-size: 64px; float: left; line-height: 0.85; padding: 4px 10px 0 0; color: var(--terra); }
+
+  .section { padding: 100px 40px; border-bottom: 1.5px solid var(--ink); position: relative; z-index: 2; background: var(--paper); }
+  .section-head { display: grid; grid-template-columns: 1fr 2fr; gap: 60px; margin-bottom: 60px; align-items: end; }
+  .kicker { font-size: 12px; letter-spacing: 3px; text-transform: uppercase; color: var(--terra); }
+  .h2 { font-family: 'DM Serif Display', serif; font-size: clamp(40px,6vw,88px); line-height: 0.95; letter-spacing: -1px; margin-top: 16px; }
+  .h2 em { color: var(--terra); font-style: italic; }
+  .lead { font-size: 17px; line-height: 1.6; max-width: 540px; opacity: 0.85; }
+
+  /* Principios extendidos */
+  .principle {
+    display: grid; grid-template-columns: 80px 1fr; gap: 40px;
+    padding: 50px 0; border-top: 1.5px solid var(--ink);
+  }
+  .principle:last-child { border-bottom: 1.5px solid var(--ink); }
+  .principle .num { font-family:'DM Serif Display',serif; font-style:italic; font-size: 88px; color: var(--ochre); line-height: 1; }
+  .principle h3 { font-family:'DM Serif Display',serif; font-size: 44px; line-height: 1; margin-bottom: 20px; }
+  .principle h3 em { color: var(--terra); font-style: italic; }
+  .principle p { font-size: 16px; line-height: 1.7; opacity: 0.88; max-width: 720px; }
+  .principle p strong { color: var(--terra); }
+  .principle p + p { margin-top: 16px; }
+
+  /* Cita destacada */
+  .pullquote { padding: 100px 40px; text-align: center; background: var(--ink); color: var(--paper); border-bottom: 1.5px solid var(--ink); position: relative; z-index: 2; }
+  .pullquote blockquote { font-family:'DM Serif Display',serif; font-style:italic; font-size: clamp(32px,4vw,56px); line-height: 1.15; max-width: 1100px; margin: 0 auto; }
+  .pullquote blockquote::before, .pullquote blockquote::after { content: '"'; color: var(--ochre); }
+  .pullquote cite { display: block; margin-top: 32px; font-style: normal; font-size: 13px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.7; }
+
+  /* Carta firma */
+  .letter { padding: 100px 40px; display: grid; grid-template-columns: 1fr 1.3fr; gap: 80px; border-bottom: 1.5px solid var(--ink); position: relative; z-index: 2; background: var(--paper); }
+  .letter .img { height: 600px; overflow: hidden; }
+  .letter .img img { width:100%; height:100%; object-fit: cover; filter: sepia(0.1); }
+  .letter .text { font-size: 17px; line-height: 1.8; }
+  .letter .text h3 { font-family:'DM Serif Display',serif; font-size: 48px; line-height: 1; margin-bottom: 28px; }
+  .letter .text h3 em { color: var(--terra); font-style: italic; }
+  .letter .text p { margin-bottom: 16px; opacity: 0.88; }
+  .letter .signature { margin-top: 40px; font-family:'DM Serif Display',serif; font-style:italic; font-size: 28px; color: var(--terra); }
+  .letter .role { font-size: 12px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.6; margin-top: 4px; }
+
+  /* CTA */
+  .cta-strip { padding: 100px 40px; text-align: center; }
+  .cta-strip h2 { font-family:'DM Serif Display',serif; font-size: clamp(40px,6vw,80px); line-height: 1; }
+  .cta-strip h2 em { color: var(--terra); font-style: italic; }
+  .btn { display: inline-flex; align-items: center; gap: 10px; padding: 20px 32px; background: var(--ink); color: var(--paper); font-size: 12px; letter-spacing: 3px; text-transform: uppercase; margin-top: 32px; transition: 0.3s; }
+  .btn:hover { background: var(--terra); }
+
+  footer { background: var(--paper); padding: 60px 40px 30px; border-top: 1.5px solid var(--ink); display: flex; justify-content: space-between; font-size: 12px; opacity: 0.7; letter-spacing: 1px; position: relative; z-index: 2; }
+
+  @media (max-width: 900px) {
+    nav { display:flex; justify-content:space-between; align-items:center; padding:14px 20px; } .nav-left, .nav-right { display:none; } .nav-center { font-size:22px; } .hamburger { display:flex; } .mobile-nav.open { display:flex; position:fixed; inset:0; flex-direction:column; justify-content:center; align-items:center; background:var(--paper); z-index:250; gap:28px; font-size:17px; text-transform:uppercase; letter-spacing:2px; } .mobile-nav.open a { color: var(--ink); transition:0.3s; } .mobile-nav.open a:hover, .mobile-nav.open a.active { color: var(--terra); }
+    .masthead { flex-wrap: wrap; gap: 8px; padding: 12px 20px; font-size: 10px; }
+    .page-hero, .section, .pullquote, .letter, .cta-strip, footer { padding-left: 20px; padding-right: 20px; }
+    .page-hero, .section-head, .letter { grid-template-columns: 1fr; gap: 24px; }
+    .letter .img { height: 360px; }
+    .principle { grid-template-columns: 1fr; gap: 16px; }
+    .principle .num { font-size: 64px; }
+    footer { flex-direction: column; gap: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="paper-tex"></div>
+<div class="ink-blobs">
+  <svg class="blob blob-1" viewBox="0 0 600 600"><path d="M300,80 Q480,120 510,300 Q500,490 320,540 Q120,520 80,310 Q90,130 300,80 Z" fill="#c0633a"/></svg>
+  <svg class="blob blob-2" viewBox="0 0 500 500"><path d="M250,40 Q410,80 440,250 Q420,420 240,470 Q70,440 40,260 Q60,80 250,40 Z" fill="#d9a64a"/></svg>
+  <svg class="blob blob-3" viewBox="0 0 700 500"><path d="M350,60 Q580,90 620,260 Q600,440 360,470 Q120,440 90,260 Q140,90 350,60 Z" fill="#6b7a3a"/></svg>
+</div>
+
+<nav>
+  <div class="nav-left">
+    <a href="d3-manifiesto.html" class="active">Manifiesto</a>
+    <a href="d3-bosques.html">Bosques</a>
+    <a href="d3-reportes.html">Reportes</a>
+  </div>
+  <a href="diseno3.html" class="nav-center">Carbon Oaxaca.</a>
+  <div class="nav-right">
+    <a href="diseno3.html">Diario</a>
+    <a href="d3-contacto.html">Contacto</a>
+    <a href="index.html" class="back-link">← Menú</a>
+  </div>
+  <button class="hamburger" id="hamburger" aria-label="Menú">
+    <span></span><span></span><span></span>
+  </button>
+  <div class="mobile-nav" id="mobileNav">
+    <a href="diseno3.html">Diario</a>
+    <a href="d3-manifiesto.html" class="active">Manifiesto</a>
+    <a href="d3-bosques.html">Bosques</a>
+    <a href="d3-reportes.html">Reportes</a>
+    <a href="d3-contacto.html">Contacto</a>
+    <a href="index.html" style="margin-top:20px;font-size:12px;opacity:0.6;">← Menú principal</a>
+  </div>
+</nav>
+
+<div class="masthead">
+  <span>Vol. VII — N.º 23</span>
+  <span>Oaxaca · México</span>
+  <span>Captura de Carbono Comunitaria</span>
+  <span>Miércoles, 3 de Junio de 2026</span>
+</div>
+
+<div class="content">
+
+<section class="page-hero">
+  <div>
+    <div class="crumb">Inicio · Manifiesto</div>
+    <h1 class="page-title anim">Lo que <em>creemos</em>,<br/>lo que <span class="ochre">defendemos</span>.</h1>
+  </div>
+  <p class="page-lead anim">Este es un documento vivo. Lo escribimos en 2019 cuando empezamos y lo revisamos cada año en asamblea. Estas son las ideas que sostienen todo lo demás que hacemos.</p>
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <div>
+      <div class="kicker">— Principios</div>
+      <div class="h2 anim">Seis ideas<br/><em>fundamentales</em>.</div>
+    </div>
+    <p class="lead anim">Si alguna de estas seis ideas no se cumple en un proyecto, no es nuestro proyecto. Así de sencillo.</p>
+  </div>
+
+  <div class="principle anim">
+    <div class="num">i.</div>
+    <div>
+      <h3>La tierra no se compra,<br/>se <em>acompaña</em>.</h3>
+      <p>Cada hectárea bajo nuestro manejo pertenece — legalmente y culturalmente — a la comunidad. Nuestro rol es técnico, financiero y de mercado: nada más, nada menos.</p>
+      <p><strong>Cuando una empresa compra créditos a Carbon Oaxaca, no está comprando hectáreas:</strong> está pagando por servicios ambientales que las comunidades dueñas del bosque están prestando al planeta. La diferencia importa.</p>
+    </div>
+  </div>
+
+  <div class="principle anim">
+    <div class="num">ii.</div>
+    <div>
+      <h3>Medir lo que importa,<br/>contar lo que <em>se ve</em>.</h3>
+      <p>Combinamos monitoreo satelital de alta resolución con verificación trimestral en campo. Cada tonelada de CO₂ tiene coordenadas, fecha y un técnico comunitario que la registró.</p>
+      <p>No reportamos lo que es bonito. Reportamos lo que pasa: <strong>las plagas, los incendios, los proyectos que fracasaron y los que apenas crecen.</strong> La honestidad es operativa, no decorativa.</p>
+    </div>
+  </div>
+
+  <div class="principle anim">
+    <div class="num">iii.</div>
+    <div>
+      <h3>El precio justo es <em>político</em>.</h3>
+      <p>Trabajamos con un piso mínimo de 38 USD por tonelada. Las empresas que compran a precios menores están externalizando el problema a comunidades pobres. Nosotros no participamos de eso.</p>
+      <p><strong>El mercado puede equivocarse</strong> y se equivoca con frecuencia. El precio piso es nuestra respuesta a esa equivocación.</p>
+    </div>
+  </div>
+
+  <div class="principle anim">
+    <div class="num">iv.</div>
+    <div>
+      <h3>El reparto justo es <em>radical</em>.</h3>
+      <p>60% de cada peso recibido va directamente a las asambleas comunitarias propietarias del bosque. 40% sostiene la operación: equipo técnico, certificación, plataforma de monitoreo, oficina.</p>
+      <p>Este reparto se publica anualmente con desglose por proyecto. <strong>Sin asteriscos, sin "costos especiales", sin matices que diluyan el compromiso.</strong></p>
+    </div>
+  </div>
+
+  <div class="principle anim">
+    <div class="num">v.</div>
+    <div>
+      <h3>El largo plazo<br/>no se <em>improvisa</em>.</h3>
+      <p>Compromisos mínimos de 20 años con cada comunidad. La tierra no responde al ciclo trimestral del mercado financiero. Un bosque se planta hoy para sostener la captura durante décadas.</p>
+      <p>Esto incluye <strong>fondos de contingencia comunitarios</strong> que protegen los pagos cuando los mercados caen, y <strong>seguros de permanencia</strong> que cubren riesgos de incendios y plagas.</p>
+    </div>
+  </div>
+
+  <div class="principle anim">
+    <div class="num">vi.</div>
+    <div>
+      <h3>Vetamos a quien<br/>no <em>cumple</em>.</h3>
+      <p>No vendemos créditos a empresas con denuncias activas confirmadas de daño ambiental, despojo de tierras o violación de derechos humanos. Punto.</p>
+      <p>Esta política es pública, vinculante y auditada por un consejo externo. <strong>Nuestra reputación se construye con cuidado, no se compra con campañas.</strong></p>
+    </div>
+  </div>
+</section>
+
+<section class="pullquote">
+  <blockquote class="anim">No queremos ser la empresa más grande de carbono. Queremos ser la empresa que más se parece a lo que dice ser.</blockquote>
+  <cite>— Asamblea de fundadores, 2019</cite>
+</section>
+
+<section class="letter">
+  <div class="img anim"><img src="https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=1200&q=80" alt="" /></div>
+  <div class="text">
+    <h3 class="anim">Una carta<br/><em>a quien lee</em>.</h3>
+    <p class="anim">Quien lee este manifiesto es probablemente alguien de un equipo de sostenibilidad corporativa, de una agencia de medios, una organización financiera o una comunidad interesada en participar.</p>
+    <p class="anim">Si estás en una empresa que está considerando comprar créditos: pregunta cosas incómodas. No te quedes con la primera respuesta amable. Pide reportes auditados, visita los proyectos, habla con las comunidades sin que estemos presentes.</p>
+    <p class="anim">Si estás en una comunidad considerando trabajar con nosotros: pide referencias, pide tiempo, pide los contratos completos para que los revise tu propio asesor. <em>Si algo no te suena bien, probablemente no esté bien.</em></p>
+    <p class="anim">Si estás en prensa, academia u observatorios independientes: nuestra puerta está abierta. La crítica externa es lo que nos mantiene honestos.</p>
+    <div class="signature anim">Marisol Ramírez</div>
+    <div class="role">Directora General · Carbon Oaxaca</div>
+  </div>
+</section>
+
+<section class="cta-strip">
+  <h2 class="anim">¿Hablar<br/>con <em>nosotros</em>?</h2>
+  <a href="d3-contacto.html" class="btn anim">Escríbenos →</a>
+</section>
+
+<footer>
+  <div>© 2026 Carbon Oaxaca — Hecho con cuidado en Oaxaca</div>
+  <div>VCS · Gold Standard · ISO 14064</div>
+</footer>
+
+</div>
+
+<script>
+  gsap.registerPlugin(ScrollTrigger);
+  gsap.from(".page-title", { y:60, opacity:0, duration:1.4, ease:"power3.out" });
+  gsap.to(".blob-1", { y:-200, x:30, scrollTrigger: { trigger: "body", start: "top top", end:"bottom top", scrub:1 } });
+  gsap.to(".blob-2", { y:-400, x:-40, scrollTrigger: { trigger: "body", start: "top top", end:"bottom top", scrub:1 } });
+  gsap.to(".blob-3", { y:-300, x:50, scrollTrigger: { trigger: "body", start: "top top", end:"bottom top", scrub:1 } });
+  gsap.utils.toArray(".anim").forEach(el => {
+    gsap.from(el, { y:40, opacity:0, duration:1, ease:"power3.out", scrollTrigger: { trigger: el, start:"top 88%" } });
+  });
+  document.getElementById('hamburger').addEventListener('click', function() {
+    document.getElementById('mobileNav').classList.toggle('open');
+    this.classList.toggle('open');
+  });
+</script>
+</body>
+</html>

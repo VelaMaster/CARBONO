@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Contacto — Carbon Oaxaca</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;700&family=Inter:wght@300;400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<style>
+  :root { --bg:#f4f1ea; --ink:#1d2a1d; --moss:#3d5e3a; --leaf:#7ba05b; --cream:#ebe6d9; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { background: var(--bg); color: var(--ink); font-family: 'Inter', sans-serif; overflow-x: hidden; }
+  a { color: inherit; text-decoration: none; }
+
+  nav { position: fixed; top:0; left:0; right:0; z-index:100; display:flex; justify-content:space-between; align-items:center; padding:22px 48px; backdrop-filter: blur(10px); background: rgba(244,241,234,0.75); border-bottom: 1px solid rgba(29,42,29,0.08); }
+  .brand { font-family: 'Cormorant Garamond', serif; font-size: 24px; font-weight: 700; }
+  .brand span { color: var(--leaf); font-style: italic; }
+  .nav-links { display:flex; gap:36px; font-size:13px; letter-spacing:1px; }
+  .nav-links a { position:relative; padding-bottom:4px; transition:0.3s; }
+  .nav-links a::after { content:''; position:absolute; bottom:0; left:0; width:0; height:1px; background: var(--moss); transition: width 0.3s; }
+  .nav-links a:hover::after, .nav-links a.active::after { width:100%; }
+  .nav-links a.active { color: var(--moss); }
+  .back-link { font-size:11px; letter-spacing:2px; padding:8px 16px; border:1px solid var(--ink); border-radius:999px; transition:0.3s; }
+  .back-link:hover { background: var(--ink); color: var(--bg); }
+  .hamburger { display:none; flex-direction:column; gap:5px; cursor:pointer; background:none; border:none; padding:8px; z-index:300; }
+  .hamburger span { width:24px; height:2px; background:var(--ink); transition:0.3s; border-radius:2px; }
+  .hamburger.open span:nth-child(1) { transform:rotate(45deg) translate(5px,5px); }
+  .hamburger.open span:nth-child(2) { opacity:0; }
+  .hamburger.open span:nth-child(3) { transform:rotate(-45deg) translate(5px,-5px); }
+
+  .forest-bg { position: fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden; opacity: 0.7; }
+  .tree-bg { position:absolute; bottom:0; width:110%; left:-5%; opacity:0.12; }
+  .leaves { position: fixed; inset:0; pointer-events:none; z-index:1; overflow:hidden; }
+  .leaf-particle { position:absolute; width:12px; height:16px; background: var(--leaf); opacity:0.4; border-radius:0 100% 0 100%; transform: rotate(45deg); }
+
+  .content { position: relative; z-index: 2; }
+
+  .page-hero { padding: 180px 48px 60px; }
+  .crumb { font-size: 11px; letter-spacing: 4px; color: var(--moss); margin-bottom: 24px; }
+  .page-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(56px, 9vw, 140px); line-height: 0.95; font-weight: 500; letter-spacing: -2px; }
+  .page-title em { font-style: italic; color: var(--leaf); }
+  .page-lead { max-width: 720px; font-size: 18px; line-height: 1.7; opacity: 0.85; margin-top: 32px; }
+
+  .contact-grid { padding: 60px 48px 100px; display: grid; grid-template-columns: 1.2fr 1fr; gap: 80px; }
+
+  /* Formulario */
+  .form-box { background: var(--cream); padding: 50px; border-radius: 32px; border: 1px solid rgba(29,42,29,0.08); }
+  .form-box h3 { font-family: 'Cormorant Garamond', serif; font-size: 32px; margin-bottom: 32px; }
+  .field { margin-bottom: 24px; }
+  .field label { display: block; font-size: 11px; letter-spacing: 2px; opacity: 0.7; margin-bottom: 8px; }
+  .field input, .field textarea, .field select {
+    width: 100%; padding: 14px 18px; border: 1px solid rgba(29,42,29,0.15);
+    border-radius: 12px; font-size: 15px; font-family: inherit; background: var(--bg); color: var(--ink); outline: none; transition: 0.3s;
+  }
+  .field input:focus, .field textarea:focus, .field select:focus { border-color: var(--moss); }
+  .field textarea { min-height: 140px; resize: vertical; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .submit { width: 100%; padding: 18px; background: var(--moss); color: var(--bg); border: none; border-radius: 999px; font-size: 13px; letter-spacing: 2px; cursor: pointer; transition: 0.3s; font-family: inherit; margin-top: 12px; }
+  .submit:hover { background: var(--ink); }
+
+  /* Info contacto */
+  .info-block { padding: 30px 0; border-bottom: 1px solid rgba(29,42,29,0.15); }
+  .info-block:last-child { border-bottom: none; }
+  .info-block .label { font-size: 11px; letter-spacing: 3px; color: var(--moss); margin-bottom: 10px; }
+  .info-block h4 { font-family: 'Cormorant Garamond', serif; font-size: 28px; line-height: 1.1; margin-bottom: 8px; }
+  .info-block p { font-size: 15px; line-height: 1.6; opacity: 0.85; }
+
+  /* Mapa hero */
+  .map-hero { padding: 0 48px 100px; }
+  .map-hero img { width: 100%; height: 380px; object-fit: cover; border-radius: 24px; filter: sepia(0.1); }
+
+  /* FAQ */
+  .faq-section { padding: 100px 48px; background: var(--cream); position: relative; z-index: 2; }
+  .label { font-size: 11px; letter-spacing: 4px; color: var(--moss); margin-bottom: 16px; }
+  .h2 { font-family: 'Cormorant Garamond', serif; font-size: clamp(36px,5vw,64px); line-height: 1.05; font-weight: 500; max-width: 800px; }
+  .h2 em { font-style: italic; color: var(--leaf); }
+  .faqs { margin-top: 60px; max-width: 900px; }
+  .faq { padding: 28px 0; border-top: 1px solid rgba(29,42,29,0.2); cursor: pointer; }
+  .faq:last-child { border-bottom: 1px solid rgba(29,42,29,0.2); }
+  .faq h4 { font-family: 'Cormorant Garamond', serif; font-size: 24px; display: flex; justify-content: space-between; align-items: center; }
+  .faq h4::after { content: "+"; font-size: 28px; color: var(--leaf); transition: 0.3s; }
+  .faq.open h4::after { transform: rotate(45deg); }
+  .faq .ans { max-height: 0; overflow: hidden; transition: max-height 0.4s ease; }
+  .faq.open .ans { max-height: 200px; }
+  .faq .ans p { padding-top: 16px; font-size: 15px; line-height: 1.7; opacity: 0.85; }
+
+  footer { padding: 40px 48px; display: flex; justify-content: space-between; font-size: 12px; opacity: 0.7; border-top: 1px solid rgba(29,42,29,0.1); position: relative; z-index: 2; background: var(--bg); }
+
+  @media (max-width: 900px) {
+    nav { padding: 16px 20px; } .hamburger { display:flex; } .nav-links { display:none; } .nav-links.open { display:flex; position:fixed; inset:0; flex-direction:column; justify-content:center; align-items:center; background:var(--bg); z-index:250; gap:32px; font-size:20px; }
+    .page-hero, .contact-grid, .map-hero, .faq-section { padding-left: 20px; padding-right: 20px; }
+    .contact-grid { grid-template-columns: 1fr; gap: 40px; }
+    .form-box { padding: 32px; }
+    .row2 { grid-template-columns: 1fr; }
+    footer { flex-direction: column; gap: 12px; padding: 30px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="forest-bg">
+  <svg class="tree-bg" viewBox="0 0 1600 600" preserveAspectRatio="xMidYEnd slice">
+    <g fill="#1d2a1d">
+      <path d="M0,600 L0,420 Q40,360 80,400 Q120,340 160,390 Q200,330 240,380 Q280,360 320,400 Q360,350 400,395 Q440,330 480,385 Q520,360 560,395 Q600,340 640,390 Q680,350 720,395 Q760,330 800,385 Q840,360 880,395 Q920,340 960,390 Q1000,360 1040,395 Q1080,340 1120,390 Q1160,350 1200,395 Q1240,330 1280,385 Q1320,360 1360,395 Q1400,340 1440,390 Q1480,360 1520,395 Q1560,340 1600,395 L1600,600 Z"/>
+    </g>
+  </svg>
+</div>
+<div class="leaves" id="leaves"></div>
+
+<nav>
+  <a href="diseno1.html" class="brand">Carbon<span> Oaxaca.</span></a>
+  <div class="nav-links">
+    <a href="diseno1.html">Inicio</a>
+    <a href="d1-nosotros.html">Nosotros</a>
+    <a href="d1-servicios.html">Servicios</a>
+    <a href="d1-proyectos.html">Proyectos</a>
+    <a href="d1-contacto.html" class="active">Contacto</a>
+  </div>
+  <a href="index.html" class="back-link">← MENÚ</a>
+  <button class="hamburger" id="hamburger" aria-label="Menú">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<div class="content">
+
+<section class="page-hero">
+  <div class="crumb">INICIO / CONTACTO</div>
+  <h1 class="page-title anim">Hablemos<br/>con <em>calma</em>.</h1>
+  <p class="page-lead anim">Cuéntanos un poco sobre tu empresa, tu huella y a qué horizonte de neutralidad quieres llegar. Te responderemos en menos de 48 horas con una propuesta inicial.</p>
+</section>
+
+<section class="contact-grid">
+  <div class="form-box anim">
+    <h3>Escríbenos</h3>
+    <form onsubmit="event.preventDefault(); alert('Demo — formulario enviado'); this.reset();">
+      <div class="row2">
+        <div class="field"><label>NOMBRE</label><input type="text" required placeholder="Tu nombre completo" /></div>
+        <div class="field"><label>EMPRESA</label><input type="text" required placeholder="Razón social" /></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>EMAIL</label><input type="email" required placeholder="tu@empresa.com" /></div>
+        <div class="field"><label>TELÉFONO</label><input type="tel" placeholder="+52 ..." /></div>
+      </div>
+      <div class="field">
+        <label>SERVICIO DE INTERÉS</label>
+        <select>
+          <option>Créditos de carbono</option>
+          <option>Programa de reforestación</option>
+          <option>Consultoría ESG</option>
+          <option>Otro / no estoy seguro</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>HUELLA ESTIMADA (tCO₂e / año)</label>
+        <select>
+          <option>Menos de 1,000</option>
+          <option>1,000 a 10,000</option>
+          <option>10,000 a 100,000</option>
+          <option>Más de 100,000</option>
+          <option>No la conozco</option>
+        </select>
+      </div>
+      <div class="field"><label>MENSAJE</label><textarea placeholder="Cuéntanos un poco más..."></textarea></div>
+      <button type="submit" class="submit">ENVIAR MENSAJE →</button>
+    </form>
+  </div>
+
+  <div>
+    <div class="info-block">
+      <div class="label">OFICINA CENTRAL</div>
+      <h4>Centro Histórico</h4>
+      <p>Calle Macedonio Alcalá 304<br/>Centro, Oaxaca de Juárez, 68000<br/>Oaxaca, México</p>
+    </div>
+    <div class="info-block">
+      <div class="label">EMAIL</div>
+      <h4>hola@carbonoaxaca.mx</h4>
+      <p>Para temas comerciales, comunidades o prensa.</p>
+    </div>
+    <div class="info-block">
+      <div class="label">TELÉFONO</div>
+      <h4>+52 951 000 0000</h4>
+      <p>Lunes a viernes, 9:00 a 18:00 (CST).</p>
+    </div>
+    <div class="info-block">
+      <div class="label">VISITAS</div>
+      <h4>Conoce un proyecto</h4>
+      <p>Organizamos visitas mensuales a Ixtlán, Mixteca o la Costa. Solicítala por correo con 3 semanas de anticipación.</p>
+    </div>
+  </div>
+</section>
+
+<section class="map-hero">
+  <img src="https://images.unsplash.com/photo-1518837695005-2083093ee35b?w=2000&q=80" alt="Oaxaca" />
+</section>
+
+<section class="faq-section">
+  <div class="label">— PREGUNTAS FRECUENTES</div>
+  <h2 class="h2 anim">Lo que más<br/>nos <em>preguntan</em>.</h2>
+  <div class="faqs">
+    <div class="faq anim"><h4>¿Cuánto cuesta una tonelada de carbono?</h4><div class="ans"><p>Nuestro precio piso es de 38 USD/tCO₂e para créditos VCS estándar. Programas dedicados de reforestación parten de 45 USD/tCO₂e.</p></div></div>
+    <div class="faq anim"><h4>¿Los créditos son verificables públicamente?</h4><div class="ans"><p>Sí. Todos nuestros créditos están registrados en Verra o Gold Standard, con auditoría externa anual.</p></div></div>
+    <div class="faq anim"><h4>¿Cuánto demora cerrar un acuerdo?</h4><div class="ans"><p>Compra de créditos estándar: 2 a 4 semanas. Programas dedicados de reforestación: 3 a 6 meses.</p></div></div>
+    <div class="faq anim"><h4>¿Las comunidades realmente reciben los beneficios?</h4><div class="ans"><p>El 60% de los ingresos por venta de créditos va directo a las asambleas comunitarias, con contratos públicos.</p></div></div>
+    <div class="faq anim"><h4>¿Trabajan fuera de Oaxaca?</h4><div class="ans"><p>Por ahora solo en Oaxaca. Nuestra hipótesis es que el modelo profundo importa más que el modelo escalable.</p></div></div>
+  </div>
+</section>
+
+<footer>
+  <div>© 2026 Carbon Oaxaca — México</div>
+  <div>hola@carbonoaxaca.mx · +52 951 000 0000</div>
+</footer>
+
+</div>
+
+<script>
+  gsap.registerPlugin(ScrollTrigger);
+  gsap.from(".page-title", { y:60, opacity:0, duration:1.2, ease:"power3.out" });
+  gsap.utils.toArray(".anim").forEach(el => {
+    gsap.from(el, { y:40, opacity:0, duration:1, ease:"power3.out", scrollTrigger: { trigger: el, start:"top 88%" } });
+  });
+  // FAQs
+  document.querySelectorAll(".faq").forEach(f => f.addEventListener("click", () => f.classList.toggle("open")));
+  // hojas
+  const lc = document.getElementById("leaves");
+  const colors = ["#7ba05b", "#3d5e3a", "#c89c5a"];
+  for (let i = 0; i < 12; i++) {
+    const leaf = document.createElement("div");
+    leaf.className = "leaf-particle";
+    leaf.style.background = colors[Math.floor(Math.random()*colors.length)];
+    leaf.style.left = Math.random()*100 + "vw";
+    leaf.style.top = -50 + "px";
+    lc.appendChild(leaf);
+    gsap.to(leaf, { y: window.innerHeight + 100, x: (Math.random()-0.5)*300, rotation: 360, duration: 12 + Math.random()*10, ease: "none", repeat:-1, delay: Math.random()*12 });
+  }
+  document.getElementById('hamburger').addEventListener('click', function() {
+    document.querySelector('.nav-links').classList.toggle('open');
+    this.classList.toggle('open');
+  });
+</script>
+</body>
+</html>
